@@ -24,6 +24,8 @@ SKILL_ALIASES: dict[str, list[str]] = {
     "Power Query": [],
     "R": ["r programming", "r language"],
     "Statistics": ["statistical analysis", "statistical"],
+    "AI": ["artificial intelligence", "genai", "generative ai"],
+    "Business Intelligence": ["bi"],
     "Machine Learning": ["ml", "machine-learning"],
     "Deep Learning": [],
     "Pandas": [],
@@ -71,7 +73,7 @@ SKILL_ALIASES: dict[str, list[str]] = {
 
 # Short aliases that are ordinary words elsewhere. They count only when the LLM
 # extracted them AND they appear in the text; the dictionary fallback skips them.
-AMBIGUOUS_ALIASES = {"r", "go", "py", "ml", "js", "ts", "node", "rest", "apis", "lambda", "s3", "scrum", "statistical"}
+AMBIGUOUS_ALIASES = {"r", "go", "bi", "ai", "py", "ml", "js", "ts", "node", "rest", "apis", "lambda", "s3", "scrum", "statistical"}
 
 _ALIAS_TO_CANONICAL: dict[str, str] = {}
 for canonical, aliases in SKILL_ALIASES.items():
@@ -80,10 +82,19 @@ for canonical, aliases in SKILL_ALIASES.items():
 
 
 def canonicalize(skill: str) -> str:
-    """'postgres' -> 'PostgreSQL'. Unknown skills keep their wording, tidied."""
+    """'postgres' -> 'PostgreSQL'; 'Power BI Development' -> 'Power BI'.
+
+    Exact alias first. Otherwise, if the phrase contains a known multi-character
+    alias as a whole word, use the longest such alias ('SQL queries' -> 'SQL').
+    Unknown skills keep their wording; counting folds their case.
+    """
     key = re.sub(r"\s+", " ", skill.strip().lower())
     if key in _ALIAS_TO_CANONICAL:
         return _ALIAS_TO_CANONICAL[key]
+    contained = [alias for alias in _ALIAS_TO_CANONICAL
+                 if alias not in AMBIGUOUS_ALIASES and len(alias) > 2 and mentions(key, alias)]
+    if contained:
+        return _ALIAS_TO_CANONICAL[max(contained, key=len)]
     return re.sub(r"\s+", " ", skill.strip())
 
 

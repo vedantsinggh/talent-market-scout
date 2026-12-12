@@ -141,3 +141,16 @@ def test_guard_flags_numbers_not_in_facts():
     facts = "Advertised annual pay: median 1,200,000 INR from 14 postings (28%)."
     assert untraced_numbers("Median pay is 1,200,000 INR across 14 postings.", facts) == []
     assert untraced_numbers("Median pay is about 12 lakh, 30% disclose.", facts) == [12.0, 30.0]
+
+
+def test_containment_canonicalisation_and_case_folding():
+    assert canonicalize("SQL queries") == "SQL"
+    assert canonicalize("Power BI Development") == "Power BI"
+    assert canonicalize("Artificial Intelligence") == "AI"
+    assert canonicalize("Microsoft SQL Server") == "Microsoft SQL Server"
+    p1 = posting(1, description="Strong reporting skills")
+    p2 = posting(2, description="Reporting for leadership")
+    ex = [PostingSkills(posting_id=p1.id, skills=["reporting"], is_relevant=True),
+          PostingSkills(posting_id=p2.id, skills=["Reporting"], is_relevant=True)]
+    stats = analysis.compute_skills([p1, p2], ex, fallback_batches=0)
+    assert [(s.skill, s.postings) for s in stats.top] == [("reporting", 2)]

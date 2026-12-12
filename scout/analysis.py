@@ -182,6 +182,7 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
                    fallback_batches: int) -> SkillStats:
     by_id = {p.id: p for p in postings}
     skill_postings: dict[str, set[str]] = {}
+    display: dict[str, str] = {}  # case-folded key -> first spelling seen
     ungrounded = 0
     irrelevant = 0
     seen_ids: set[str] = set()
@@ -196,11 +197,14 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
             if not is_grounded(raw_skill, text):
                 ungrounded += 1
                 continue
-            skill_postings.setdefault(canonicalize(raw_skill), set()).add(posting.id)
+            name = canonicalize(raw_skill)
+            key = name.lower()
+            display.setdefault(key, name)
+            skill_postings.setdefault(key, set()).add(posting.id)
 
     analysed = len(postings)
     ranked = sorted(skill_postings.items(), key=lambda kv: (-len(kv[1]), kv[0]))
-    top = [SkillCount(skill=skill, postings=len(ids), share=round(len(ids) / analysed, 3),
+    top = [SkillCount(skill=display[skill], postings=len(ids), share=round(len(ids) / analysed, 3),
                       evidence_posting_ids=sorted(ids))
            for skill, ids in ranked[:config.TOP_SKILLS]]
     with_skills = len({pid for ids in skill_postings.values() for pid in ids})
@@ -286,7 +290,7 @@ def build_insights(postings: list[JobPosting], d: DemandStats, c: CompensationSt
         id="demand_volume", dimension="demand", confidence=dconf,
         finding=(f"{fmt_int(d.matched_total)} postings matched on Adzuna for {role} in {location} "
                  f"(last {max_days_old} days); {d.analysed} unique relevant postings were analysed "
-                 f"after removing {d.duplicates_removed} duplicates."),
+                 f"after removing {d.duplicates_removed} duplicate{'s' if d.duplicates_removed != 1 else ''}."),
         supporting_postings=d.analysed, evidence_posting_ids=_ids(all_ids),
         calculation="matched = max Adzuna 'count' across queries; analysed = relevant postings after dedupe"))
 

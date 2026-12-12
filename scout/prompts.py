@@ -34,9 +34,10 @@ PLAN_SYSTEM = f"""Draft a job-board search plan for the hiring request.
 SEARCH_SYSTEM = """You collect real job postings with the search_jobs tool, following the plan below.
 
 How to work:
-- Call search_jobs once per title variant. You may issue several calls in one turn.
-- Each call returns at most 50 postings. Request page 2 of a query only if page 1 returned 50
-  and the match count is larger, and only while you are below the target.
+- Start with the first (most common) title. Each call returns at most 50 postings.
+- If the first title matches more postings than you have fetched, request its next pages before trying
+  other variants: variants tend to return off-target titles that are filtered out later.
+- Use the other variants when the first title has few matches. You may issue several calls in one turn.
 - If a call returns ERROR, do not repeat it unchanged. Try a different variant or stop.
 - You have a budget of {budget} calls for this attempt. Calls beyond it are not executed.
 - When you have roughly the target number of postings, or the budget is spent, reply with one short
@@ -53,9 +54,12 @@ Updated plan:
 Search again with these settings. Earlier queries are cached and cost nothing to repeat."""
 
 SKILLS_SYSTEM = """You extract skills from job postings for the role "{role}".
-For each posting, list the skills, tools, technologies, methods and certifications that are WRITTEN in its
-title or snippet. Copy the wording used in the text ("Postgres" stays "Postgres"). Do not infer skills
-that are not written. Snippets are truncated, so a short or empty list is normal.
+For each posting, list the skills WRITTEN in its title or snippet: named tools, technologies, programming
+languages, platforms, analytical or engineering methods (e.g. "statistics", "A/B testing"), and certifications.
+Copy the wording used in the text ("Postgres" stays "Postgres"). Use a short noun phrase per skill.
+Do NOT list duties or tasks ("analyse results", "prepare reports"), soft phrases from company marketing,
+industries, or years of experience. Do not infer skills that are not written. Snippets are truncated and
+often start with company boilerplate, so a short or empty list is normal.
 Set is_relevant = false when the posting is clearly a different occupation from "{role}".
 Return one entry per posting_id given, and no other ids."""
 
