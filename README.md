@@ -21,17 +21,28 @@ cp .env.example .env        # add ADZUNA_APP_ID, ADZUNA_APP_KEY, GOOGLE_API_KEY
 # Command line: questions are asked with input()
 python -m scout.cli "Data Analyst, Bangalore"
 python -m scout.cli "Engineer, Texas" --approve-plan --save out/engineer_texas
+python -m scout.cli "Data Analyst, Bangalore" --cache-only   # no live Adzuna calls
+python -m scout.cli --thread <id>   # resume a paused run (needs SCOUT_DB_PATH to survive a restart)
 
 # Web UI
 streamlit run app.py
 
 # Tests: no network; fake LLM and synthetic postings
 python -m pytest -q
+
+# Regenerate docs/graph.png from the compiled graph (local Graphviz, no API calls)
+python scripts/export_graph.py
 ```
+
+- **Persistence:** set `SCOUT_DB_PATH=.cache/scout.sqlite` to keep paused runs and remembered preferences in SQLite across restarts. Leave it empty to keep everything in memory.
 
 ## The graph
 
 All wiring is in [`scout/graph.py`](scout/graph.py). Routers are in [`scout/routing.py`](scout/routing.py). Dashed edges are conditional.
+
+![Compiled graph](docs/graph.png)
+
+`docs/graph.png` is drawn from `graph.get_graph()`, so it matches the compiled wiring. Blue nodes call the LLM. Yellow nodes pause with `interrupt()`. `scripts/export_graph.py` also writes the Mermaid text (`docs/graph.mmd`). The hand-written diagram below adds the edge conditions.
 
 ```mermaid
 flowchart TD
@@ -73,6 +84,16 @@ Each node has one reason to exist and is testable on its own:
 - **`collect_postings` is pure Python and rebuilds the posting set from every tool result so far.** Re-running it after a broaden step gives the same result plus the new postings.
 - **`compute_market_stats` contains no LLM call.** That is where every number in the brief is computed.
 
+### Why the LLM extracts skills but not demand or pay
+
+The brief asks for analysis on three dimensions: demand, pay and skills. The LLM handles only the dimension that needs language understanding:
+
+- **Skills need reading.** Ad text names the same skill many ways, and duties are mixed with requirements. The LLM reads each batch of postings and proposes skills. Python keeps a skill only if its wording appears in that posting, then counts it.
+- **Demand and pay are arithmetic.** Counts, recency, employer concentration and salary percentiles come from structured fields. An LLM adds no understanding there. It can miscount or invent a figure, and a reviewer cannot check its working.
+- **The LLM still interprets all three dimensions.** `write_brief` gets the computed facts for demand, pay and skills. It writes the summary, the outlook reason and the title choice. The number guard checks that prose.
+
+This split is why every number in the brief has a `calculation` string and evidence ids.
+
 ## State
 
 `ScoutState` is a `TypedDict` ([`scout/state.py`](scout/state.py)). Values inside it are Pydantic models from [`scout/schemas.py`](scout/schemas.py). Most fields are overwritten by the node that owns them. Fields marked *append* use a reducer.
@@ -105,10 +126,11 @@ Each node has one reason to exist and is testable on its own:
 
 - **Pausing:** `ask_clarification` calls `interrupt({"type": "clarification", "questions": [...]})`. The run stops, and the checkpointer stores the state under the run's `thread_id`.
 - **Resuming:** the caller resumes with `graph.invoke(Command(resume=answers), {"configurable": {"thread_id": same_id}})`. LangGraph reloads that checkpoint and re-runs `ask_clarification` from the top. This time `interrupt()` returns `answers`, and the node writes them to `clarifications`.
-- **The checkpointer** is an `InMemorySaver`. The Pydantic state classes are registered in its serializer allowlist. Without that, LangGraph warns that a future version will refuse to load them.
+- **The checkpointer** is an `InMemorySaver` by default. With `SCOUT_DB_PATH` set, it is a `SqliteSaver`, so a paused run survives a restart. `python -m scout.cli --thread <id>` resumes it. The Pydantic state classes are registered in the serializer allowlist of both savers. Without that, LangGraph warns that a future version will refuse to load them.
 - **Second pause (optional):** with `require_plan_approval=True` (`--approve-plan`, or the sidebar checkbox), `review_plan` pauses before any API call. Resume with `{"action": "approve"}` or `{"action": "edit", "plan": {...}}`. Invalid edits are rejected by `SearchPlan` validation, the original plan is kept, and the rejection is recorded.
+- **Budget before spending:** the plan-review payload includes `live_calls_left` (Adzuna calls left under `ADZUNA_LIVE_CALL_LIMIT`), `max_search_calls` and `budget_short`. When the budget is short, the UI and CLI warn and offer to approve with cached data only. The CLI prints the budget at start even without plan review, and the sidebar always shows it.
 - **In the web UI,** the compiled graph, checkpointer and Store are created once per server process (`st.cache_resource`). The browser session holds only its `thread_id`. Each Streamlit rerun reads `graph.get_state(config).interrupts` to decide whether to show questions, the plan editor, or the brief.
-- **Long-term memory (stretch):** a currency the user names explicitly ("... in USD") is saved to the LangGraph Store under `("preferences", user_id)`. The next run for that user applies it when no currency is named, and the brief records the source. The CLI uses an in-memory Store, so memory lasts for one process. The Streamlit server keeps it across runs and sessions until restart.
+- **Long-term memory (stretch):** a currency the user names explicitly ("... in USD") is saved to the LangGraph Store under `("preferences", user_id)`. The next run for that user applies it when no currency is named, and the brief records the source. By default the Store is in memory and lasts until the process exits. With `SCOUT_DB_PATH` set, it is a `SqliteStore` and survives restarts.
 
 ## Tool calling
 
@@ -124,6 +146,8 @@ API failures never raise out of the tool:
 - On final failure the tool returns `ERROR: ...`. The model can try something else, and the error appears in the brief's run notes.
 - Responses are cached on disk for 24 h, keyed by query.
 - `ADZUNA_LIVE_CALL_LIMIT` hard-stops live calls across runs, to protect the free quota.
+- Cache-only mode (`--cache-only`, or the sidebar checkbox) serves cached responses and never makes an HTTP call. A cache miss returns `ERROR: cache-only mode: ...` to the model.
+- For remote requests, the graph adds `remote` to every search's keywords in code, whatever the model chose. Adzuna has no work-mode field, so on-site and hybrid requests are not filtered.
 
 ## Where the numbers come from
 
@@ -132,7 +156,7 @@ API failures never raise out of the tool:
 | Every count, share, percentile, posting count, evidence id | `scout/analysis.py` (Python) |
 | Confidence tags, hiring outlook label | Rules in `scout/analysis.py`, thresholds in `scout/config.py` |
 | Summary, outlook reason, choice of title from observed titles | Gemini, given only the computed facts |
-| Run notes | Assembled from state |
+| Run notes, including LLM usage | Assembled from state |
 
 - **Number guard** ([`scout/guard.py`](scout/guard.py)): every number in the LLM's prose must appear in the facts text it was given. On a violation the model gets one retry with the offending numbers listed, then a template sentence built from the insights is used instead.
 - **Recommended title:** the model's suggestion must be one of the five most common observed titles.
@@ -141,6 +165,8 @@ API failures never raise out of the tool:
 Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS.md). In short:
 - **Pay** uses only advertised salaries: Adzuna's own estimates (`salary_is_predicted = "1"`) are excluded and counted. Each posting's midpoint is annualised when it looks hourly or monthly. Tukey-fence outliers are dropped. The brief reports median, P25 and P75, but only when at least 5 salaries exist.
 - **Duplicates** are keyed on title + employer + description fingerprint, not location: live data showed the same ad copied across three cities under different ids.
+- **Remote share** counts postings whose title or snippet mentions remote, hybrid or work from home. It is a lower bound because snippets are cut at 500 characters. When the search itself required "remote", the brief says the share describes that filtered search, not the market.
+- **LLM usage:** every LLM call is recorded with its purpose, model, attempt, fallback flag, latency and tokens from `usage_metadata`. The run notes report totals and calls per model. Token totals are null, not 0, when the provider reports no usage.
 - **Skills** proposed by the LLM are kept only if their wording appears in that posting's text. Aliases are merged (Postgres = PostgreSQL), each skill counts once per posting, and skills are ranked by number of distinct employers so one employer's boilerplate can't top the list.
 
 ## Robustness
@@ -159,6 +185,9 @@ Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS
 | Hourly, monthly or missing pay | Annualised with a logged assumption, or excluded | `tests/test_analysis.py` |
 | Model asks for too many searches | Trimmed to budget, noted in run notes | `test_tool_calls_trimmed_to_budget` |
 | Unsupported country | Tool refuses without an HTTP call; brief explains | `test_tool_reports_unsupported_country_without_calling_api` |
+| Hourly, monthly, annual, predicted and missing pay in one run | Annualised, predicted excluded, numbers pass the guard | `test_mixed_salary_periods_annualise_exclude_predicted_and_pass_the_guard` |
+| Adzuna budget short | Plan review warns and offers cached data only | `test_plan_review_flags_short_budget_and_records_cache_only_choice`, `test_ui_shows_budget_and_offers_cache_only_when_short` |
+| Process restart mid-run | Paused run resumes from SQLite | `test_paused_run_resumes_after_graph_is_rebuilt_on_same_file`, `test_thread_flag_resumes_paused_run_after_restart` |
 
 ## Samples
 
@@ -178,7 +207,9 @@ Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS
 - **LLM steps are not deterministic.** Skill extraction can differ between runs over the same postings. Counts come only from grounded skills, but which skills surface can vary.
 - **Coverage.** One job board, at most 8 search calls per run (up to 400 postings), and only Adzuna's country sites. `in` and `us` were verified live.
 - **No currency conversion by default.** Without an explicit `SCOUT_FX_RATES` entry, pay stays in local currency and the brief says so. No exchange rate is bundled, because it would be an untraceable number.
-- **Memory is in-process.** The checkpointer and Store are in-memory. A server restart loses paused runs and preferences.
+- **Persistence is opt-in.** Without `SCOUT_DB_PATH`, the checkpointer and Store are in memory, and a restart loses paused runs and preferences.
+- **Remote share is approximate.** It matches words in 500-character snippets, so it undercounts. It can also match other senses of the words ("remote sensing") or negations ("not remote").
+- **The budget check counts search calls, not retries.** One search can use up to 3 live calls when Adzuna returns errors, so a run can need more calls than `budget_short` assumes.
 
 ## Data source and terms
 
@@ -205,7 +236,8 @@ scout/
   llm.py           structured output with retry and fallback model
   prompts.py, config.py, render.py, cli.py
 app.py             Streamlit UI
-tests/             47 offline tests (fake LLM, synthetic postings, mocked HTTP)
+scripts/           run_samples.py, export_graph.py
+tests/             74 offline tests (fake LLM, synthetic postings, mocked HTTP)
 samples/           two live runs
-docs/              ANALYSIS.md, WRITEUP.md
+docs/              ANALYSIS.md, WRITEUP.md, graph.png
 ```

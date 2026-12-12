@@ -1,0 +1,43 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	load_preferences(load_preferences)
+	assess_request(assess_request)
+	ask_clarification(ask_clarification)
+	plan_search(plan_search)
+	review_plan(review_plan)
+	call_search_model(call_search_model)
+	run_search_tools(run_search_tools<hr/><small><em>__tools = search_jobs</em></small>)
+	collect_postings(collect_postings)
+	broaden_search(broaden_search)
+	extract_skills_batch(extract_skills_batch)
+	compute_market_stats(compute_market_stats)
+	write_brief(write_brief)
+	save_preferences(save_preferences)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> load_preferences;
+	ask_clarification --> assess_request;
+	assess_request -.-> ask_clarification;
+	assess_request -.-> plan_search;
+	broaden_search --> call_search_model;
+	call_search_model -.-> collect_postings;
+	call_search_model -.-> run_search_tools;
+	collect_postings -.-> broaden_search;
+	collect_postings -.-> compute_market_stats;
+	collect_postings -.-> extract_skills_batch;
+	compute_market_stats --> write_brief;
+	extract_skills_batch --> compute_market_stats;
+	load_preferences --> assess_request;
+	plan_search -.-> call_search_model;
+	plan_search -.-> review_plan;
+	review_plan --> call_search_model;
+	run_search_tools --> call_search_model;
+	write_brief --> save_preferences;
+	save_preferences --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

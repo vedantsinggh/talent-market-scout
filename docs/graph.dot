@@ -1,0 +1,38 @@
+digraph scout {
+  rankdir=TB; node [shape=box, style="rounded,filled", fillcolor=white, fontname=Helvetica];
+  edge [fontname=Helvetica, fontsize=10];
+  "__start__" [label="start", shape=oval, fillcolor="#eeeeee"];
+  "load_preferences";
+  "assess_request" [label="assess_request\n(LLM)", fillcolor="#dae8fc"];
+  "ask_clarification" [label="ask_clarification\n(interrupt)", fillcolor="#fff2cc"];
+  "plan_search" [label="plan_search\n(LLM)", fillcolor="#dae8fc"];
+  "review_plan" [label="review_plan\n(interrupt)", fillcolor="#fff2cc"];
+  "call_search_model" [label="call_search_model\n(LLM)", fillcolor="#dae8fc"];
+  "run_search_tools";
+  "collect_postings";
+  "broaden_search";
+  "extract_skills_batch" [label="extract_skills_batch\n(LLM)", fillcolor="#dae8fc"];
+  "compute_market_stats";
+  "write_brief" [label="write_brief\n(LLM)", fillcolor="#dae8fc"];
+  "save_preferences";
+  "__end__" [label="end", shape=oval, fillcolor="#eeeeee"];
+  "__start__" -> "load_preferences";
+  "ask_clarification" -> "assess_request";
+  "assess_request" -> "ask_clarification" [style=dashed];
+  "assess_request" -> "plan_search" [style=dashed];
+  "broaden_search" -> "call_search_model";
+  "call_search_model" -> "collect_postings" [style=dashed];
+  "call_search_model" -> "run_search_tools" [style=dashed];
+  "collect_postings" -> "broaden_search" [style=dashed];
+  "collect_postings" -> "compute_market_stats" [style=dashed];
+  "collect_postings" -> "extract_skills_batch" [style=dashed];
+  "compute_market_stats" -> "write_brief";
+  "extract_skills_batch" -> "compute_market_stats";
+  "load_preferences" -> "assess_request";
+  "plan_search" -> "call_search_model" [style=dashed];
+  "plan_search" -> "review_plan" [style=dashed];
+  "review_plan" -> "call_search_model";
+  "run_search_tools" -> "call_search_model";
+  "write_brief" -> "save_preferences";
+  "save_preferences" -> "__end__";
+}

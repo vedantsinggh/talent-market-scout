@@ -37,7 +37,7 @@ An optional second pause, `review_plan`, lets the user approve or edit the searc
 ## What's next
 
 - Fetch full ad text from `redirect_url` where the site's terms allow it, to fix skill coverage and separate required from preferred skills.
-- Persist checkpoints and the Store in SQLite or Postgres, so paused runs survive restarts.
+- Move persistence from SQLite (now opt-in via `SCOUT_DB_PATH`) to Postgres for a multi-user deployment.
 - Add a second data source (e.g. Jooble) to estimate coverage, and use cross-source agreement as an input to confidence.
 - Compare with earlier runs for the same role and location to show demand and pay trends, and calibrate the outlook thresholds against actual time-to-fill data.
 - Run evaluations on a fixed set of saved postings, scoring skill extraction against hand labels to measure precision and recall instead of judging by eye.
