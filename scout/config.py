@@ -33,6 +33,12 @@ ADZUNA_CALL_LOG = PROJECT_ROOT / ".cache" / "adzuna_calls.log"
 # Hard stop on live HTTP calls across all runs, to protect the free-tier quota.
 ADZUNA_LIVE_CALL_LIMIT = int(os.getenv("ADZUNA_LIVE_CALL_LIMIT", "20"))
 
+# --- Persistence -----------------------------------------------------------
+# SQLite file for checkpoints (paused runs) and the Store (preferences), so both
+# survive a restart. Empty = in memory, lost on exit. Suggested: .cache/scout.sqlite
+# (relative paths resolve against the project root).
+SCOUT_DB_PATH = os.getenv("SCOUT_DB_PATH", "")
+
 # Adzuna country sites and the currency their salaries are published in.
 # "in" and "us" were verified with live calls; the rest come from Adzuna's site list.
 COUNTRY_CURRENCY = {

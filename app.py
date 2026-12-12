@@ -1,8 +1,11 @@
 """Streamlit UI for the Talent Market Scout graph.
 
 How state survives Streamlit reruns:
-- The compiled graph (with its InMemorySaver checkpointer and InMemoryStore) is
-  created once per server process by st.cache_resource.
+- The checkpointer and Store are created once per server process by
+  st.cache_resource: in memory by default, or a SQLite file when SCOUT_DB_PATH
+  is set, so paused runs and preferences also survive a server restart.
+- The compiled graph is cached the same way, one per cache-only setting; both
+  share that checkpointer, so a thread can switch to cached data mid-run.
 - Each browser session keeps only its thread_id in st.session_state. Every
   button press re-runs this script; the graph state itself lives in the
   checkpointer under that thread_id, so a paused run resumes where it stopped.
@@ -18,7 +21,8 @@ import streamlit as st
 from langgraph.types import Command
 
 from scout import config
-from scout.graph import build_default_graph
+from scout.adzuna import live_calls_left
+from scout.graph import build_default_graph, db_path_from_config, make_checkpointer, make_store
 
 NODE_LABELS = {
     "load_preferences": "Loaded saved preferences",
@@ -40,8 +44,15 @@ st.set_page_config(page_title="Talent Market Scout", layout="wide")
 
 
 @st.cache_resource
-def get_graph():
-    return build_default_graph()
+def get_persistence():
+    db_path = db_path_from_config()
+    return make_checkpointer(db_path), make_store(db_path)
+
+
+@st.cache_resource
+def get_graph(cache_only: bool = False):
+    checkpointer, store = get_persistence()
+    return build_default_graph(checkpointer, store, cache_only=cache_only)
 
 
 def password_ok() -> bool:
@@ -97,9 +108,18 @@ def render_plan_review(graph, payload: dict) -> None:
         location = st.text_input("Location (empty = whole country)", plan["location"])
         days = st.number_input("Max days old", 1, 365, plan["max_days_old"])
         st.caption(f"Country: {plan['country_code']} · Target postings: {plan['target_postings']} · {plan['rationale']}")
+        if payload.get("live_calls_left") is not None:
+            st.caption(f"Adzuna live calls left: {payload['live_calls_left']} · "
+                       f"this run may make up to {payload['max_search_calls']} searches")
+        if payload.get("budget_short"):
+            st.warning("Not enough live Adzuna calls left for a full run. "
+                       "You can approve with cached data only: no live calls, but queries never cached return nothing.")
         approve, edit = st.columns(2)
         if approve.form_submit_button("Approve plan"):
             advance(graph, Command(resume={"action": "approve"}))
+            st.rerun()
+        if payload.get("budget_short") and approve.form_submit_button("Approve, cached data only"):
+            advance(get_graph(cache_only=True), Command(resume={"action": "approve", "cache_only": True}))
             st.rerun()
         if edit.form_submit_button("Apply my edits"):
             edits = {"title_variants": [t.strip() for t in titles.split(",") if t.strip()],
@@ -157,16 +177,18 @@ def main() -> None:
     st.title("Talent Market Scout")
     if not password_ok():
         return
-    graph = get_graph()
     st.session_state.setdefault("thread_id", None)
 
     with st.sidebar:
         user_id = st.text_input("User id (for remembered currency)", "demo-user")
         approve_plan = st.checkbox("Let me review the search plan", value=False)
+        cache_only = st.checkbox("Cached data only (no live Adzuna calls)", value=False)
+        st.caption(f"Adzuna live calls left: {live_calls_left()} of {config.ADZUNA_LIVE_CALL_LIMIT}")
         if st.button("New run"):
             st.session_state.thread_id = None
             st.rerun()
         st.caption(f"Model: {config.PRIMARY_MODEL} (fallback {config.FALLBACK_MODEL})")
+    graph = get_graph(cache_only)
 
     if st.session_state.thread_id is None:
         with st.form("request"):

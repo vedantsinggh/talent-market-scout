@@ -24,8 +24,9 @@ from tests.fakes import (
 )
 
 
-def make_graph(llm, jobs, store=None):
-    return build_graph(Deps(llm=llm, search_tool=make_search_tool(jobs), now=lambda: NOW), store=store)
+def make_graph(llm, jobs, store=None, live_calls_left=None):
+    return build_graph(Deps(llm=llm, search_tool=make_search_tool(jobs), now=lambda: NOW), store=store,
+                       live_calls_left=live_calls_left)
 
 
 def run(graph, request, thread="t1", user="u1", approve=False):
@@ -120,6 +121,31 @@ def test_plan_review_pause_applies_user_edit():
     state = graph.get_state(cfg).values
     assert state["search_plan"].max_days_old <= 90  # edited then possibly broadened
     assert state["plan_feedback"] == "User edited: max_days_old."
+
+
+def test_plan_review_shows_live_call_budget():
+    llm = FakeLLM(default_responses(), tool_turns=lambda msgs: AIMessage(content="ok"))
+    jobs = FakeJobsClient()
+    result, _ = run(make_graph(llm, jobs, live_calls_left=lambda: 20), "Data Analyst, Bangalore", approve=True)
+    payload = result["__interrupt__"][0].value
+    assert payload["live_calls_left"] == 20 and payload["max_search_calls"] == config.MAX_SEARCH_CALLS_PER_RUN
+    assert payload["budget_short"] is False and jobs.calls == []  # shown before any search
+
+
+def test_plan_review_flags_short_budget_and_records_cache_only_choice():
+    llm = FakeLLM(default_responses(), tool_turns=lambda msgs: AIMessage(content="ok"))
+    graph = make_graph(llm, FakeJobsClient(), live_calls_left=lambda: config.MAX_SEARCH_CALLS_PER_RUN - 1)
+    result, cfg = run(graph, "Data Analyst, Bangalore", approve=True)
+    assert result["__interrupt__"][0].value["budget_short"] is True
+    graph.invoke(Command(resume={"action": "approve", "cache_only": True}), cfg)
+    assert graph.get_state(cfg).values["plan_feedback"] == "Plan approved without changes. Search limited to cached data."
+
+
+def test_plan_review_budget_unknown_without_counter():
+    llm = FakeLLM(default_responses(), tool_turns=lambda msgs: AIMessage(content="ok"))
+    result, _ = run(make_graph(llm, FakeJobsClient()), "Data Analyst, Bangalore", approve=True)
+    payload = result["__interrupt__"][0].value
+    assert payload["live_calls_left"] is None and payload["budget_short"] is False
 
 
 # --- Tool calling ---------------------------------------------------------------

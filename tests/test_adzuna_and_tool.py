@@ -3,14 +3,14 @@
 import httpx
 import pytest
 
-from scout.adzuna import AdzunaClient, AdzunaError, CallBudgetExceeded
+from scout.adzuna import AdzunaClient, AdzunaError, CallBudgetExceeded, live_calls_left
 from scout.tools import make_search_tool
 from tests.fakes import FakeJobsClient, synthetic_postings
 
 OK_BODY = {"count": 2, "mean": 1, "results": synthetic_postings(2)}
 
 
-def client_with(responses, tmp_path, limit=20):
+def client_with(responses, tmp_path, limit=20, cache_only=False):
     """responses: list of httpx.Response or exceptions, returned in order."""
     queue = list(responses)
 
@@ -22,7 +22,8 @@ def client_with(responses, tmp_path, limit=20):
 
     http = httpx.Client(transport=httpx.MockTransport(handler))
     return AdzunaClient("id", "key", http=http, cache_dir=tmp_path / "cache",
-                        call_log=tmp_path / "calls.log", live_call_limit=limit, sleep=lambda s: None)
+                        call_log=tmp_path / "calls.log", live_call_limit=limit, sleep=lambda s: None,
+                        cache_only=cache_only)
 
 
 def test_retries_503_html_then_succeeds(tmp_path):
@@ -62,6 +63,35 @@ def test_live_call_limit_blocks_before_request(tmp_path):
     client = client_with([], tmp_path, limit=0)
     with pytest.raises(CallBudgetExceeded):
         client.search("in", "x", "", 30, 1)
+
+
+def test_live_calls_left_counts_down_from_persistent_log(tmp_path):
+    (tmp_path / "calls.log").write_text("2026-12-11T10:00:00 url\n2026-12-11T10:01:00 url\n")
+    client = client_with([httpx.Response(200, json=OK_BODY)], tmp_path, limit=5)
+    assert client.live_calls_left() == 3
+    client.search("in", "x", "", 30, 1)
+    assert client.live_calls_left() == 2
+    assert live_calls_left(tmp_path / "calls.log", limit=5) == 2  # same count without a client
+    assert live_calls_left(tmp_path / "calls.log", limit=1) == 0  # never negative
+
+
+def test_cache_only_serves_cache_and_never_calls_http(tmp_path):
+    client_with([httpx.Response(200, json=OK_BODY)], tmp_path).search("in", "x", "Pune", 30, 1)  # fills cache
+    offline = client_with([], tmp_path, cache_only=True)  # empty queue: any HTTP call would fail
+    assert offline.search("in", "x", "Pune", 30, 1).from_cache
+    with pytest.raises(AdzunaError, match="cache-only"):
+        offline.search("in", "x", "Delhi", 30, 1)
+    assert offline.live_calls_used() == 1  # only the call that filled the cache
+
+
+def test_tool_reports_exhausted_budget_as_error_text(tmp_path):
+    message = make_search_tool(client_with([], tmp_path, limit=0)).invoke(tool_call())
+    assert message.content.startswith("ERROR: search budget exhausted") and message.artifact["error"]
+
+
+def test_tool_reports_cache_miss_in_cache_only_mode_as_error_text(tmp_path):
+    message = make_search_tool(client_with([], tmp_path, cache_only=True)).invoke(tool_call())
+    assert message.content.startswith("ERROR") and "cache-only" in message.content
 
 
 def tool_call(**args):
