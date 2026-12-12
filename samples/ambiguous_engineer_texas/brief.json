@@ -1,0 +1,282 @@
+{
+  "role": "Software Engineer",
+  "location": "Austin",
+  "summary": "In Austin, the market for Software Engineer features 1,033 matched postings on Adzuna from 57 distinct employers over the last 30 days. Advertised annual pay has a median of 156,100 USD, with the middle 50% ranging from 122,000 USD to 177,500 USD based on 20 postings disclosing pay. Top skills mentioned include AI, C++, Linux, Python, and Java.",
+  "insights": [
+    {
+      "id": "demand_volume",
+      "dimension": "demand",
+      "finding": "1,033 postings matched on Adzuna for Software Engineer in Austin (last 30 days); 89 unique relevant postings were analysed after removing 6 duplicates.",
+      "confidence": "High",
+      "supporting_postings": 89,
+      "evidence_posting_ids": [
+        "5962559172",
+        "5962828147",
+        "5962854223",
+        "5962938146",
+        "5963355421",
+        "5963697715",
+        "5964287802",
+        "5964378602",
+        "5964988857",
+        "5966895741"
+      ],
+      "calculation": "matched = max Adzuna 'count' across queries; analysed = relevant postings after dedupe",
+      "assumptions": []
+    },
+    {
+      "id": "demand_recency",
+      "dimension": "demand",
+      "finding": "46 of 89 postings (52%) were posted in the last 7 days; median posting age is 6.6 days.",
+      "confidence": "High",
+      "supporting_postings": 89,
+      "evidence_posting_ids": [
+        "5962559172",
+        "5962828147",
+        "5962854223",
+        "5962938146",
+        "5963355421",
+        "5963697715",
+        "5964287802",
+        "5964378602",
+        "5964988857",
+        "5966895741"
+      ],
+      "calculation": "age = generation time - 'created'; share with age <= 7 days",
+      "assumptions": []
+    },
+    {
+      "id": "demand_employers",
+      "dimension": "demand",
+      "finding": "Top hiring employers: Elastic (12), Oracle Corporation (4), Charles Schwab (4), Procore (3), Panic Button (2); 57 distinct employers in total.",
+      "confidence": "High",
+      "supporting_postings": 25,
+      "evidence_posting_ids": [
+        "5962854223",
+        "5962938146",
+        "5983861164",
+        "5983861431",
+        "5983862005",
+        "5989973342",
+        "5990067081",
+        "5991299887",
+        "5991300544",
+        "5991317895"
+      ],
+      "calculation": "postings per employer after normalising company names",
+      "assumptions": []
+    },
+    {
+      "id": "pay_range",
+      "dimension": "compensation",
+      "finding": "Advertised annual pay: median 156,100 USD, middle 50% 122,000 USD to 177,500 USD, from 20 postings (22% of analysed postings disclose pay).",
+      "confidence": "Medium",
+      "supporting_postings": 20,
+      "evidence_posting_ids": [
+        "5962828147",
+        "5962854223",
+        "5962938146",
+        "5964287802",
+        "5964378602",
+        "5967573444",
+        "5968756436",
+        "5969103409",
+        "5969760563",
+        "5971788515"
+      ],
+      "calculation": "midpoint of salary_min/max per posting, annualised, Tukey outliers removed, quartiles with statistics.quantiles(method='inclusive')",
+      "assumptions": [
+        "69 Adzuna-estimated salaries excluded"
+      ]
+    },
+    {
+      "id": "skill_1",
+      "dimension": "skills",
+      "finding": "AI is mentioned in 9 of 89 postings (10%) from 9 employers.",
+      "confidence": "Low",
+      "supporting_postings": 9,
+      "evidence_posting_ids": [
+        "5963355421",
+        "5980479700",
+        "5980531765",
+        "5982311045",
+        "5983862005",
+        "5988225894",
+        "5988241029",
+        "5989355920",
+        "5989972318"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_2",
+      "dimension": "skills",
+      "finding": "C++ is mentioned in 7 of 89 postings (8%) from 7 employers.",
+      "confidence": "Low",
+      "supporting_postings": 7,
+      "evidence_posting_ids": [
+        "5963697715",
+        "5988076392",
+        "5989975507",
+        "5989978241",
+        "5993735106",
+        "5994422570",
+        "5998967840"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_3",
+      "dimension": "skills",
+      "finding": "Linux is mentioned in 5 of 89 postings (6%) from 5 employers.",
+      "confidence": "Low",
+      "supporting_postings": 5,
+      "evidence_posting_ids": [
+        "5963697715",
+        "5969231065",
+        "5989978241",
+        "5993735106",
+        "5994422570"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_4",
+      "dimension": "skills",
+      "finding": "Python is mentioned in 5 of 89 postings (6%) from 5 employers.",
+      "confidence": "Low",
+      "supporting_postings": 5,
+      "evidence_posting_ids": [
+        "5963697715",
+        "5989975507",
+        "5989978241",
+        "5992379691",
+        "5993735106"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_5",
+      "dimension": "skills",
+      "finding": "Java is mentioned in 6 of 89 postings (7%) from 3 employers.",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_posting_ids": [
+        "5989972318",
+        "5991299887",
+        "5991300544",
+        "5991317895",
+        "5996234281",
+        "5998545109"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "low": 122000.0,
+      "high": 177500.0,
+      "basis": "middle 50% of 20 advertised salaries"
+    },
+    "top_skills": [
+      "AI",
+      "C++",
+      "Linux",
+      "Python",
+      "Java"
+    ],
+    "notes": [
+      "Salary band rests on 20 advertised salaries; validate before quoting.",
+      "Skill shares come from 500-character ad snippets and understate how often skills are required."
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The competitive outlook fits because there were 1033 matched postings, 57 distinct employers, and a repost rate of 6%.",
+    "confidence": "Medium",
+    "signals": {
+      "matched_total": 1033,
+      "distinct_employers": 57,
+      "repost_rate": 0.063,
+      "seniority": "any"
+    }
+  },
+  "run_notes": {
+    "original_request": "Engineer, Texas",
+    "interpreted_request": {
+      "role": "Software Engineer",
+      "location": "Austin",
+      "country_code": "us",
+      "seniority": "any",
+      "work_mode": "any",
+      "currency": null
+    },
+    "questions_and_answers": [
+      {
+        "round": 1,
+        "question": "What type of engineer are you looking to hire?",
+        "answer": "Software engineer"
+      },
+      {
+        "round": 1,
+        "question": "Which city in Texas would you like to target?",
+        "answer": "Austin"
+      }
+    ],
+    "search_plan": {
+      "title_variants": [
+        "Software Engineer",
+        "Software Developer",
+        "Full Stack Engineer"
+      ],
+      "country_code": "us",
+      "location": "Austin",
+      "max_days_old": 30,
+      "target_postings": 100,
+      "rationale": "These title variants capture the most common terms employers use for general software engineering roles in the Austin market."
+    },
+    "plan_feedback": null,
+    "queries_run": [
+      "'Software Engineer' in 'Austin' page 1, 30 days",
+      "'Software Engineer' in 'Austin' page 2, 30 days"
+    ],
+    "live_api_calls": 0,
+    "cached_api_calls": 2,
+    "matched_total": 1033,
+    "postings_analysed": 89,
+    "duplicates_removed": 6,
+    "broaden_attempts": 0,
+    "insufficient_evidence": false,
+    "errors": [],
+    "assumptions": [
+      "Defaulted seniority to any",
+      "Defaulted work mode to any",
+      "69 salaries were Adzuna estimates (salary_is_predicted=1) and were excluded.",
+      "The LLM judged 3 kept postings to be a different role; they stay in the counts because the title filter decides relevance.",
+      "5 of 100 fetched postings dropped: title did not match ['Software Engineer', 'Software Developer', 'Full Stack Engineer']."
+    ],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ],
+    "data_source": "The Adzuna API (https://developer.adzuna.com)",
+    "generated_at": "2026-12-12T01:56:07.729415Z"
+  }
+}

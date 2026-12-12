@@ -1,0 +1,251 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "In Bangalore, 62 unique relevant postings were analysed for Data Analyst after removing 1 duplicate. Advertised annual pay data is sparse, with only 6 postings disclosing pay, showing a median of 1,275,000 INR and a middle 50% ranging from 1,100,000 INR to 1,562,500 INR. Skills such as AI, Data Science, and SQL are each mentioned in 5 postings, while Python and Business Analysis are mentioned in 2 postings.",
+  "insights": [
+    {
+      "id": "demand_volume",
+      "dimension": "demand",
+      "finding": "209 postings matched on Adzuna for Data Analyst in Bangalore (last 30 days); 62 unique relevant postings were analysed after removing 1 duplicate.",
+      "confidence": "High",
+      "supporting_postings": 62,
+      "evidence_posting_ids": [
+        "5963066900",
+        "5963084588",
+        "5963463980",
+        "5964494066",
+        "5964769841",
+        "5964774530",
+        "5964782207",
+        "5965395340",
+        "5966103129",
+        "5967974292"
+      ],
+      "calculation": "matched = max Adzuna 'count' across queries; analysed = relevant postings after dedupe",
+      "assumptions": []
+    },
+    {
+      "id": "demand_recency",
+      "dimension": "demand",
+      "finding": "20 of 62 postings (32%) were posted in the last 7 days; median posting age is 8.7 days.",
+      "confidence": "High",
+      "supporting_postings": 62,
+      "evidence_posting_ids": [
+        "5963066900",
+        "5963084588",
+        "5963463980",
+        "5964494066",
+        "5964769841",
+        "5964774530",
+        "5964782207",
+        "5965395340",
+        "5966103129",
+        "5967974292"
+      ],
+      "calculation": "age = generation time - 'created'; share with age <= 7 days",
+      "assumptions": []
+    },
+    {
+      "id": "demand_employers",
+      "dimension": "demand",
+      "finding": "Top hiring employers: Eurofins GSC IT DC (3), HyrHub (2), Magna International, Inc (2), JPMorganChase (2), Smiths Detection (2); 54 distinct employers in total.",
+      "confidence": "High",
+      "supporting_postings": 11,
+      "evidence_posting_ids": [
+        "5963084588",
+        "5964494066",
+        "5966103129",
+        "5969568911",
+        "5978634946",
+        "5983734064",
+        "5986479610",
+        "5988869393",
+        "5988869388",
+        "5992075787"
+      ],
+      "calculation": "postings per employer after normalising company names",
+      "assumptions": []
+    },
+    {
+      "id": "pay_range",
+      "dimension": "compensation",
+      "finding": "Advertised annual pay: median 1,275,000 INR, middle 50% 1,100,000 INR to 1,562,500 INR, from 6 postings (10% of analysed postings disclose pay).",
+      "confidence": "Low",
+      "supporting_postings": 6,
+      "evidence_posting_ids": [
+        "5963084588",
+        "5964494066",
+        "5967974292",
+        "5987233012",
+        "5993596793",
+        "5997996462"
+      ],
+      "calculation": "midpoint of salary_min/max per posting, annualised, Tukey outliers removed, quartiles with statistics.quantiles(method='inclusive')",
+      "assumptions": []
+    },
+    {
+      "id": "skill_1",
+      "dimension": "skills",
+      "finding": "AI is mentioned in 5 of 62 postings (8%) from 4 employers.",
+      "confidence": "Low",
+      "supporting_postings": 5,
+      "evidence_posting_ids": [
+        "5965395340",
+        "5978647204",
+        "5985833675",
+        "5988869388",
+        "5988869393"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_2",
+      "dimension": "skills",
+      "finding": "Data Science is mentioned in 5 of 62 postings (8%) from 4 employers.",
+      "confidence": "Low",
+      "supporting_postings": 5,
+      "evidence_posting_ids": [
+        "5963084588",
+        "5964494066",
+        "5965395340",
+        "5975254354",
+        "5978647204"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_3",
+      "dimension": "skills",
+      "finding": "SQL is mentioned in 5 of 62 postings (8%) from 4 employers.",
+      "confidence": "Low",
+      "supporting_postings": 5,
+      "evidence_posting_ids": [
+        "5979867013",
+        "5983734064",
+        "5993596793",
+        "5996767200",
+        "5998119869"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_4",
+      "dimension": "skills",
+      "finding": "Python is mentioned in 2 of 62 postings (3%) from 2 employers.",
+      "confidence": "Low",
+      "supporting_postings": 2,
+      "evidence_posting_ids": [
+        "5993596793",
+        "5998119869"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "skill_5",
+      "dimension": "skills",
+      "finding": "Business Analysis is mentioned in 2 of 62 postings (3%) from 1 employer.",
+      "confidence": "Low",
+      "supporting_postings": 2,
+      "evidence_posting_ids": [
+        "5963084588",
+        "5964494066"
+      ],
+      "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": {
+      "currency": "INR",
+      "period": "annual",
+      "low": 1100000.0,
+      "high": 1562500.0,
+      "basis": "middle 50% of 6 advertised salaries"
+    },
+    "top_skills": [
+      "AI",
+      "Data Science",
+      "SQL",
+      "Python",
+      "Business Analysis"
+    ],
+    "notes": [
+      "Salary band rests on 6 advertised salaries; validate before quoting.",
+      "Skill shares come from 500-character ad snippets and understate how often skills are required."
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "This competitive outlook fits because there were 209 matched postings, 54 distinct employers, and a repost rate of 2%.",
+    "confidence": "Medium",
+    "signals": {
+      "matched_total": 209,
+      "distinct_employers": 54,
+      "repost_rate": 0.016,
+      "seniority": "any"
+    }
+  },
+  "run_notes": {
+    "original_request": "Data Analyst, Bangalore",
+    "interpreted_request": {
+      "role": "Data Analyst",
+      "location": "Bangalore",
+      "country_code": "in",
+      "seniority": "any",
+      "work_mode": "any",
+      "currency": null
+    },
+    "questions_and_answers": [],
+    "search_plan": {
+      "title_variants": [
+        "Data Analyst",
+        "Business Data Analyst",
+        "Junior Data Analyst"
+      ],
+      "country_code": "in",
+      "location": "Bangalore",
+      "max_days_old": 30,
+      "target_postings": 100,
+      "rationale": "These job titles are commonly used by employers in Bangalore for hiring data analysts at any seniority level."
+    },
+    "plan_feedback": null,
+    "queries_run": [
+      "'Data Analyst' in 'Bangalore' page 1, 30 days",
+      "'Data Analyst' in 'Bangalore' page 2, 30 days"
+    ],
+    "live_api_calls": 0,
+    "cached_api_calls": 2,
+    "matched_total": 209,
+    "postings_analysed": 62,
+    "duplicates_removed": 1,
+    "broaden_attempts": 0,
+    "insufficient_evidence": false,
+    "errors": [],
+    "assumptions": [
+      "Seniority defaulted to any",
+      "Work mode defaulted to any",
+      "The LLM judged 1 kept postings to be a different role; they stay in the counts because the title filter decides relevance.",
+      "37 of 100 fetched postings dropped: title did not match ['Data Analyst', 'Business Data Analyst', 'Junior Data Analyst']."
+    ],
+    "models_used": [
+      "gemini-3.5-flash-lite"
+    ],
+    "data_source": "The Adzuna API (https://developer.adzuna.com)",
+    "generated_at": "2026-12-12T01:54:04.907379Z"
+  }
+}

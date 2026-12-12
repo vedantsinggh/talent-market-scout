@@ -1,0 +1,33 @@
+{
+  "request": "Engineer, Texas",
+  "pauses": [
+    {
+      "questions": [
+        {
+          "topic": "role",
+          "question": "What type of engineer are you looking to hire?",
+          "options": [
+            "Software Engineer",
+            "Civil Engineer",
+            "Mechanical Engineer",
+            "Electrical Engineer"
+          ]
+        },
+        {
+          "topic": "location",
+          "question": "Which city in Texas would you like to target?",
+          "options": [
+            "Austin",
+            "Houston",
+            "Dallas",
+            "All of Texas"
+          ]
+        }
+      ],
+      "answers": [
+        "Software engineer",
+        "Austin"
+      ]
+    }
+  ]
+}
