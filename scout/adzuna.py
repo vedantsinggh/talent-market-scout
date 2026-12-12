@@ -29,6 +29,18 @@ class CallBudgetExceeded(AdzunaError):
     pass
 
 
+def live_calls_used(call_log: Path = config.ADZUNA_CALL_LOG) -> int:
+    """Live HTTP calls recorded in the persistent log, across all runs."""
+    if not call_log.exists():
+        return 0
+    return sum(1 for line in call_log.read_text().splitlines() if line.strip())
+
+
+def live_calls_left(call_log: Path = config.ADZUNA_CALL_LOG,
+                    limit: int = config.ADZUNA_LIVE_CALL_LIMIT) -> int:
+    return max(0, limit - live_calls_used(call_log))
+
+
 @dataclass
 class SearchResult:
     count: int
@@ -46,6 +58,7 @@ class AdzunaClient:
         call_log: Path = config.ADZUNA_CALL_LOG,
         live_call_limit: int = config.ADZUNA_LIVE_CALL_LIMIT,
         sleep: Callable[[float], None] = time.sleep,
+        cache_only: bool = False,
     ):
         if not app_id or not app_key:
             raise AdzunaError("ADZUNA_APP_ID and ADZUNA_APP_KEY must be set in .env")
@@ -55,6 +68,7 @@ class AdzunaClient:
         self._call_log = call_log
         self._live_call_limit = live_call_limit
         self._sleep = sleep
+        self.cache_only = cache_only  # serve cached responses only; never make an HTTP call
 
     def search(self, country: str, keywords: str, location: str,
                max_days_old: int, page: int) -> SearchResult:
@@ -71,6 +85,8 @@ class AdzunaClient:
         cached = self._read_cache(cache_key)
         if cached is not None:
             return SearchResult(cached.get("count", 0), cached.get("results", []), from_cache=True)
+        if self.cache_only:
+            raise AdzunaError("cache-only mode: no cached response for this query, and no live call was made")
 
         url = f"{config.ADZUNA_BASE_URL}/{country}/search/{page}"
         body = self._get_with_retries(url, {**self._credentials, **params})
@@ -78,9 +94,10 @@ class AdzunaClient:
         return SearchResult(body.get("count", 0), body.get("results", []), from_cache=False)
 
     def live_calls_used(self) -> int:
-        if not self._call_log.exists():
-            return 0
-        return sum(1 for line in self._call_log.read_text().splitlines() if line.strip())
+        return live_calls_used(self._call_log)
+
+    def live_calls_left(self) -> int:
+        return live_calls_left(self._call_log, self._live_call_limit)
 
     # --- internals ---------------------------------------------------------
 
@@ -111,7 +128,7 @@ class AdzunaClient:
         raise AdzunaError(f"Adzuna unavailable after {config.ADZUNA_MAX_ATTEMPTS} attempts ({last_problem})")
 
     def _count_live_call(self, url: str) -> None:
-        if self.live_calls_used() >= self._live_call_limit:
+        if self.live_calls_left() <= 0:
             raise CallBudgetExceeded(
                 f"live call limit of {self._live_call_limit} reached (ADZUNA_LIVE_CALL_LIMIT)"
             )

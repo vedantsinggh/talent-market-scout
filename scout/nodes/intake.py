@@ -1,5 +1,7 @@
 """Intake, clarification (interrupt 1) and search planning with optional review (interrupt 2)."""
 
+from typing import Callable
+
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
 from pydantic import ValidationError
@@ -131,26 +133,39 @@ def plan_search(state: ScoutState, deps: Deps) -> dict:
     }
 
 
-def review_plan(state: ScoutState) -> dict:
+def review_plan(state: ScoutState, live_calls_left: Callable[[], int] | None = None) -> dict:
     """Optional second pause: the user approves or edits the plan before any API call.
 
+    The payload carries the remaining live Adzuna calls (None when unknown) and the
+    most search calls this run may make, so the UI can warn and offer cache-only.
+    A search call can use more than one live call when Adzuna errors trigger retries.
+
     Resume with {"action": "approve"} or {"action": "edit", "plan": {...fields to change}}.
+    Add "cache_only": true when the caller switched the search to cached data only.
     """
     plan = state["search_plan"]
-    decision = interrupt({"type": "plan_review", "plan": plan.model_dump()})
+    left = live_calls_left() if live_calls_left else None
+    decision = interrupt({
+        "type": "plan_review",
+        "plan": plan.model_dump(),
+        "live_calls_left": left,
+        "max_search_calls": config.MAX_SEARCH_CALLS_PER_RUN,
+        "budget_short": left is not None and left < config.MAX_SEARCH_CALLS_PER_RUN,
+    })
+    cache_note = " Search limited to cached data." if isinstance(decision, dict) and decision.get("cache_only") else ""
     if not isinstance(decision, dict) or decision.get("action") != "edit":
-        return {"plan_feedback": "Plan approved without changes."}
+        return {"plan_feedback": "Plan approved without changes." + cache_note}
 
     edits = decision.get("plan") or {}
     try:
         edited = SearchPlan.model_validate({**plan.model_dump(), **edits})
     except ValidationError as exc:
-        return {"plan_feedback": f"Edit rejected ({exc.error_count()} invalid fields); original plan kept."}
+        return {"plan_feedback": f"Edit rejected ({exc.error_count()} invalid fields); original plan kept.{cache_note}"}
     changed = sorted(k for k in edits if plan.model_dump().get(k) != edited.model_dump().get(k))
     return {
         "search_plan": edited,
         "relevance_titles": list(dict.fromkeys([state["request"].role, *edited.title_variants])),
-        "plan_feedback": f"User edited: {', '.join(changed) or 'nothing'}.",
+        "plan_feedback": f"User edited: {', '.join(changed) or 'nothing'}.{cache_note}",
     }
 
 

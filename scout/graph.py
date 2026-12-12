@@ -1,17 +1,22 @@
 """Graph assembly. Read this file to see every node, edge and routing decision."""
 
 import inspect
+import sqlite3
 from functools import partial
+from pathlib import Path
+from typing import Callable
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.store.base import BaseStore
 from langgraph.store.memory import InMemoryStore
+from langgraph.store.sqlite import SqliteStore
 from pydantic import BaseModel
 
-from scout import schemas
+from scout import config, schemas
 from scout.nodes.analyse import compute_market_stats_node, extract_skills_batch
 from scout.nodes.brief import write_brief
 from scout.nodes.deps import Deps
@@ -27,25 +32,53 @@ from scout.routing import (
 from scout.state import ScoutState
 
 
-def make_checkpointer() -> InMemorySaver:
-    """In-memory checkpointer with our Pydantic state types explicitly allowed.
+def db_path_from_config() -> Path | None:
+    """SCOUT_DB_PATH as a path (relative to the project root), or None for in-memory."""
+    if not config.SCOUT_DB_PATH:
+        return None
+    path = Path(config.SCOUT_DB_PATH)
+    return path if path.is_absolute() else config.PROJECT_ROOT / path
+
+
+def make_checkpointer(db_path: Path | None = None) -> InMemorySaver | SqliteSaver:
+    """Checkpointer with our Pydantic state types explicitly allowed: in memory, or SQLite at db_path.
 
     LangGraph warns (and will later refuse) when a checkpoint contains classes it
     was not told about, so the allowlist names each schema class.
     """
     allowed = [("scout.schemas", name) for name, obj in inspect.getmembers(schemas, inspect.isclass)
                if issubclass(obj, BaseModel) and obj.__module__ == "scout.schemas"]
-    return InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=allowed))
+    serde = JsonPlusSerializer(allowed_msgpack_modules=allowed)
+    if db_path is None:
+        return InMemorySaver(serde=serde)
+    saver = SqliteSaver(_connect(db_path), serde=serde)
+    saver.setup()
+    return saver
 
 
-def build_graph(deps: Deps, checkpointer=None, store: BaseStore | None = None):
+def make_store(db_path: Path | None = None) -> BaseStore:
+    if db_path is None:
+        return InMemoryStore()
+    store = SqliteStore(_connect(db_path, isolation_level=None))  # autocommit, as SqliteStore expects
+    store.setup()
+    return store
+
+
+def _connect(db_path: Path, **kwargs) -> sqlite3.Connection:
+    # check_same_thread=False: Streamlit reruns on other threads; both classes lock internally.
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    return sqlite3.connect(db_path, check_same_thread=False, **kwargs)
+
+
+def build_graph(deps: Deps, checkpointer=None, store: BaseStore | None = None,
+                live_calls_left: Callable[[], int] | None = None):
     g = StateGraph(ScoutState)
 
     g.add_node("load_preferences", load_preferences)
     g.add_node("assess_request", partial(assess_request, deps=deps))
     g.add_node("ask_clarification", ask_clarification)
     g.add_node("plan_search", partial(plan_search, deps=deps))
-    g.add_node("review_plan", review_plan)
+    g.add_node("review_plan", partial(review_plan, live_calls_left=live_calls_left))
     g.add_node("call_search_model", partial(call_search_model, deps=deps))
     g.add_node("run_search_tools", ToolNode([deps.search_tool], handle_tool_errors=True))
     g.add_node("collect_postings", collect_postings)
@@ -78,14 +111,19 @@ def build_graph(deps: Deps, checkpointer=None, store: BaseStore | None = None):
     return g.compile(checkpointer=checkpointer or make_checkpointer(), store=store or InMemoryStore())
 
 
-def build_default_graph(checkpointer=None, store=None):
-    """Production wiring: Gemini + live Adzuna client."""
+def build_default_graph(checkpointer=None, store=None, cache_only: bool = False):
+    """Production wiring: Gemini + Adzuna client. Persistence follows SCOUT_DB_PATH unless passed in.
+
+    cache_only=True builds a client that serves cached responses and never calls Adzuna live.
+    """
     import os
 
     from scout.adzuna import AdzunaClient
     from scout.llm import build_gemini_llm
     from scout.tools import make_search_tool
 
-    client = AdzunaClient(os.getenv("ADZUNA_APP_ID", ""), os.getenv("ADZUNA_APP_KEY", ""))
+    client = AdzunaClient(os.getenv("ADZUNA_APP_ID", ""), os.getenv("ADZUNA_APP_KEY", ""), cache_only=cache_only)
     deps = Deps(llm=build_gemini_llm(), search_tool=make_search_tool(client))
-    return build_graph(deps, checkpointer=checkpointer, store=store)
+    db_path = db_path_from_config()
+    return build_graph(deps, checkpointer=checkpointer or make_checkpointer(db_path),
+                       store=store or make_store(db_path), live_calls_left=client.live_calls_left)
