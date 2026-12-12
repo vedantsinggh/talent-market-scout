@@ -2,6 +2,8 @@
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from collections import Counter
+
 from scout import prompts
 from scout.analysis import pct
 from scout.guard import untraced_numbers
@@ -11,6 +13,8 @@ from scout.render import brief_to_markdown
 from scout.schemas import (
     BriefNarrative,
     HiringOutlook,
+    LLMCall,
+    LLMUsageSummary,
     MarketBrief,
     MarketRecommendation,
     MarketStats,
@@ -44,15 +48,18 @@ def write_brief(state: ScoutState, deps: Deps) -> dict:
     candidates = [t.employer for t in stats.title_candidates] or [request.role]
     notes: list[str] = []
     models: list[str] = []
+    calls: list[LLMCall] = []
 
     narrative = None
     messages = [SystemMessage(prompts.BRIEF_SYSTEM.format(facts=facts)),
                 HumanMessage("Write the summary, recommended_title and outlook_reason.")]
     for _ in range(2):  # one guarded retry
         try:
-            narrative, model = deps.llm.structured(BriefNarrative, messages)
+            narrative, model, new_calls = deps.llm.structured(BriefNarrative, messages)
             models.append(model)
+            calls.extend(new_calls)
         except StructuredOutputError as exc:
+            calls.extend(exc.calls)
             notes.append(f"Brief prose fell back to a template after LLM failure: {str(exc)[:160]}")
             narrative = None
             break
@@ -85,9 +92,10 @@ def write_brief(state: ScoutState, deps: Deps) -> dict:
         ),
         hiring_outlook=HiringOutlook(label=stats.outlook_label, reason=reason,
                                      confidence=stats.outlook_confidence, signals=stats.outlook_signals),
-        run_notes=_run_notes(state, stats, notes, models, deps),
+        run_notes=_run_notes(state, stats, notes, models, calls, deps),
     )
-    return {"brief": brief, "brief_markdown": brief_to_markdown(brief), "models_used": models, "assumptions": notes}
+    return {"brief": brief, "brief_markdown": brief_to_markdown(brief), "models_used": models,
+            "llm_calls": calls, "assumptions": notes}
 
 
 def _template_summary(stats: MarketStats) -> str:
@@ -108,7 +116,7 @@ def _recommendation_notes(stats: MarketStats) -> list[str]:
 
 
 def _run_notes(state: ScoutState, stats: MarketStats, brief_notes: list[str],
-               brief_models: list[str], deps: Deps) -> RunNotes:
+               brief_models: list[str], brief_calls: list[LLMCall], deps: Deps) -> RunNotes:
     assumptions = [*state.get("assumptions", []), *state.get("collection_notes", []), *brief_notes]
     return RunNotes(
         original_request=state["raw_request"],
@@ -127,5 +135,24 @@ def _run_notes(state: ScoutState, stats: MarketStats, brief_notes: list[str],
         errors=state.get("search_errors", []),
         assumptions=list(dict.fromkeys(assumptions)),
         models_used=list(dict.fromkeys([*state.get("models_used", []), *brief_models])),
+        llm_usage=_llm_usage([*state.get("llm_calls", []), *brief_calls]),
         generated_at=deps.now(),
+    )
+
+
+def _llm_usage(calls: list[LLMCall]) -> LLMUsageSummary:
+    """Token totals sum only the calls that reported usage, and stay None when none did."""
+    def total(field: str) -> int | None:
+        values = [getattr(c, field) for c in calls if getattr(c, field) is not None]
+        return sum(values) if values else None
+
+    return LLMUsageSummary(
+        calls=len(calls),
+        calls_by_model=dict(Counter(c.model for c in calls)),
+        fallback_calls=sum(c.is_fallback for c in calls),
+        failed_calls=sum(not c.ok for c in calls),
+        calls_without_token_usage=sum(c.input_tokens is None and c.output_tokens is None for c in calls),
+        input_tokens=total("input_tokens"),
+        output_tokens=total("output_tokens"),
+        seconds=round(sum(c.seconds for c in calls), 3),
     )

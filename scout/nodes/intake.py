@@ -36,12 +36,13 @@ def assess_request(state: ScoutState, deps: Deps) -> dict:
 
     notes: list[str] = []
     try:
-        assessment, model = deps.llm.structured(
+        assessment, model, calls = deps.llm.structured(
             RequestAssessment,
             [SystemMessage(prompts.ASSESS_SYSTEM), HumanMessage("\n\n".join(context))],
         )
     except StructuredOutputError as exc:
         assessment, model = _rule_based_assessment(state["raw_request"], rounds), "rule-based fallback"
+        calls = exc.calls
         notes.append(f"Request assessment fell back to rules after LLM failure: {str(exc)[:200]}")
 
     assessment.questions = assessment.questions[:config.MAX_QUESTIONS_PER_ROUND]
@@ -65,6 +66,7 @@ def assess_request(state: ScoutState, deps: Deps) -> dict:
         "request": request,
         "currency_source": currency_source,
         "models_used": [model],
+        "llm_calls": calls,
         "assumptions": notes,
     }
 
@@ -108,12 +110,13 @@ def plan_search(state: ScoutState, deps: Deps) -> dict:
     request = state["request"]
     notes: list[str] = []
     try:
-        plan, model = deps.llm.structured(
+        plan, model, calls = deps.llm.structured(
             SearchPlan,
             [SystemMessage(prompts.PLAN_SYSTEM), HumanMessage(request.model_dump_json())],
         )
     except StructuredOutputError as exc:
         plan, model = _rule_based_plan(request), "rule-based fallback"
+        calls = exc.calls
         notes.append(f"Search plan fell back to rules after LLM failure: {str(exc)[:200]}")
 
     variants = list(dict.fromkeys(t.strip() for t in plan.title_variants if t.strip()))[:4] or [request.role]
@@ -122,6 +125,7 @@ def plan_search(state: ScoutState, deps: Deps) -> dict:
         "search_plan": plan,
         "relevance_titles": list(dict.fromkeys([request.role, *variants])),
         "models_used": [model],
+        "llm_calls": calls,
         "assumptions": notes,
     }
 

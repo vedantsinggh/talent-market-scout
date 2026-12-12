@@ -187,6 +187,35 @@ class MarketStats(BaseModel):
     title_candidates: list[EmployerCount]  # reused shape: (title, postings)
 
 
+# --- LLM usage ---------------------------------------------------------------
+
+class LLMCall(BaseModel):
+    """One model invocation. Token counts are None when the provider reported no usage."""
+
+    purpose: str  # schema name for structured output, "search_tools" for the tool-calling turn
+    model: str
+    ok: bool
+    is_fallback: bool
+    attempt: int
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    seconds: float
+
+
+class LLMUsageSummary(BaseModel):
+    """Totals over every LLM call in the run. Token totals cover only the calls that
+    reported usage; they are null when no call did."""
+
+    calls: int
+    calls_by_model: dict[str, int]
+    fallback_calls: int
+    failed_calls: int
+    calls_without_token_usage: int
+    input_tokens: int | None
+    output_tokens: int | None
+    seconds: float
+
+
 # --- Brief -------------------------------------------------------------------
 
 class BriefNarrative(BaseModel):
@@ -221,6 +250,7 @@ class RunNotes(BaseModel):
     errors: list[str]
     assumptions: list[str]
     models_used: list[str]
+    llm_usage: LLMUsageSummary
     data_source: str = "The Adzuna API (https://developer.adzuna.com)"
     generated_at: datetime
 
