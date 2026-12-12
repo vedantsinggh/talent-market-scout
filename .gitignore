@@ -1,0 +1,22 @@
+# Confidential assessment document: never commit
+*.pdf
+Joveo_Talent_Agent_Assessment.pdf
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local caches of API responses (Adzuna ToS: do not redistribute raw data)
+.cache/
+
+# Planning notes that paraphrase the confidential brief stay local
+research/REQUIREMENTS.md
