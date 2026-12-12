@@ -29,6 +29,7 @@ PLAN_SYSTEM = f"""Draft a job-board search plan for the hiring request.
 - country_code: copy from the request.
 - max_days_old: {config.DEFAULT_MAX_DAYS_OLD} unless the request asks otherwise.
 - target_postings: {config.DEFAULT_TARGET_POSTINGS}.
+- work_mode: copy from the request.
 - rationale: one sentence."""
 
 SEARCH_SYSTEM = """You collect real job postings with the search_jobs tool, following the plan below.
@@ -43,6 +44,7 @@ How to work:
 - When you have roughly the target number of postings, or the budget is spent, reply with one short
   sentence summarising what you fetched and make no tool call.
 - Never describe or invent postings yourself; only the tool returns data.
+- Keywords are job titles only. If work_mode is remote, the graph appends "remote" to every query itself.
 
 Plan:
 {plan}"""
@@ -70,6 +72,7 @@ Rules:
   Do not round, convert, add or compute numbers.
 - summary: 2-3 sentences on demand, pay and skills for this role and location. If evidence is thin
   or pay data is sparse, say so plainly.
+  If the request names a work mode, mention the remote or hybrid share from the facts.
 - recommended_title: copy one of the candidate titles exactly.
 - outlook_reason: one sentence explaining why the outlook label fits, citing the signals.
   The label is already decided; do not change it.

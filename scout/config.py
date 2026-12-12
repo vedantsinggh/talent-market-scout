@@ -66,6 +66,12 @@ TOP_EMPLOYERS = 5
 TOP_SKILLS = 10
 EVIDENCE_IDS_PER_INSIGHT = 10  # ids stored per insight; the full set stays in stats
 
+# Adzuna has no work-mode field. For a remote request this word is appended to the
+# 'what' keywords, so Adzuna requires it somewhere in the ad. Onsite, hybrid and any
+# are not filtered: onsite is the unstated default in most ads, and requiring
+# "hybrid" would drop every hybrid role whose ad does not use that exact word.
+REMOTE_SEARCH_KEYWORD = "remote"
+
 MIN_SALARIES_FOR_RANGE = 5
 MIN_SALARIES_FOR_OUTLIER_FILTER = 8
 TUKEY_FENCE = 1.5

@@ -34,7 +34,8 @@ def brief_to_markdown(brief: MarketBrief) -> str:
 
     lines += ["", "## Run notes", "",
               f"- Request: \"{notes.original_request}\" -> {notes.interpreted_request.role}, "
-              f"{notes.interpreted_request.location or 'whole country'} ({notes.interpreted_request.country_code})"]
+              f"{notes.interpreted_request.location or 'whole country'} ({notes.interpreted_request.country_code}), "
+              f"work mode: {notes.interpreted_request.work_mode}"]
     if notes.questions_and_answers:
         lines.append("- Clarifying questions:")
         lines += [f"  - (round {qa.round}) {qa.question} -> *{qa.answer}*" for qa in notes.questions_and_answers]

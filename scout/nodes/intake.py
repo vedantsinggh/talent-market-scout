@@ -117,7 +117,8 @@ def plan_search(state: ScoutState, deps: Deps) -> dict:
         notes.append(f"Search plan fell back to rules after LLM failure: {str(exc)[:200]}")
 
     variants = list(dict.fromkeys(t.strip() for t in plan.title_variants if t.strip()))[:4] or [request.role]
-    plan = plan.model_copy(update={"title_variants": variants, "country_code": request.country_code})
+    plan = plan.model_copy(update={"title_variants": variants, "country_code": request.country_code,
+                                   "work_mode": request.work_mode})
     return {
         "search_plan": plan,
         "relevance_titles": list(dict.fromkeys([request.role, *variants])),

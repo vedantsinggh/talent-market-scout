@@ -13,14 +13,17 @@ from scout.nodes.brief import build_facts
 from scout.nodes.deps import Deps
 from scout.schemas import BriefNarrative, ClarificationQuestion
 from scout.tools import make_search_tool
+from scout.nodes.search import with_work_mode
 from tests.fakes import (
     NOW,
     FakeJobsClient,
     FakeLLM,
     assessment,
     default_responses,
+    plan,
     search_turn,
     synthetic_postings,
+    synthetic_raw_posting,
 )
 
 
@@ -143,6 +146,41 @@ def test_tool_calls_trimmed_to_budget():
     assert any("allowed by budget" in a for a in result["brief"].run_notes.assumptions)
 
 
+# --- Work mode ------------------------------------------------------------------
+
+def test_only_remote_work_mode_changes_search_keywords():
+    assert with_work_mode("Data Analyst", "remote") == "Data Analyst remote"
+    assert with_work_mode("Remote Data Analyst", "remote") == "Remote Data Analyst"  # not added twice
+    for mode in ("onsite", "hybrid", "any"):
+        assert with_work_mode("Data Analyst", mode) == "Data Analyst"
+
+
+def test_remote_request_flows_into_plan_search_keywords_and_facts():
+    llm = FakeLLM(default_responses(RequestAssessment=[assessment(work_mode="remote")]),
+                  tool_turns=[search_turn()])  # the model's keywords omit "remote"
+    postings = synthetic_postings(40)
+    for raw in postings[:10]:
+        raw["description"] = "Remote role. " + raw["description"]
+    jobs = FakeJobsClient(postings, count=40)
+    result, _ = run(make_graph(llm, jobs), "Remote Data Analyst, Bangalore")
+
+    assert result["search_plan"].work_mode == "remote"
+    assert [c["keywords"] for c in jobs.calls] == ["Data Analyst remote"]
+    assert result["stats"].remote.mentions == 10 and result["stats"].remote.searched_with_remote_keyword == 40
+    facts = build_facts(result, result["stats"])
+    assert "10 of 40 postings (25%) mention remote" in facts
+    assert "Requested work mode: remote. 40 of 40 analysed postings came from searches" in facts
+    assert "work mode: remote" in result["brief_markdown"]
+
+
+def test_plan_driven_fallback_also_adds_remote_keyword():
+    llm = FakeLLM(default_responses(RequestAssessment=[assessment(work_mode="remote")]),
+                  tool_turns=[RuntimeError("model down")])
+    jobs = FakeJobsClient(synthetic_postings(40), count=40)
+    run(make_graph(llm, jobs), "Remote Data Analyst, Bangalore")
+    assert jobs.calls[0]["keywords"] == "Data Analyst remote"
+
+
 # --- Decision 2: enough postings or broaden ---------------------------------------
 
 def test_too_few_postings_broadens_twice_then_reports_insufficient_evidence():
@@ -224,3 +262,45 @@ def test_currency_preference_remembered_across_threads():
     result, _ = run(make_graph(second, FakeJobsClient(synthetic_postings(40)), store=store),
                     "Data Analyst, Bangalore", thread="run2")
     assert result["request"].currency == "USD" and result["currency_source"] == "memory"
+
+
+# --- Mixed salary formats, end to end --------------------------------------------
+
+def test_mixed_salary_periods_annualise_exclude_predicted_and_pass_the_guard():
+    """USD ceilings (config.PERIOD_CEILINGS): below 200 hourly x 2,080; below 15,000 monthly x 12."""
+    advertised = [(40, 60), (30, 30), (8_000, 10_000), (90_000, 110_000), (120_000, 140_000), (80_000, 80_000)]
+    raws = [synthetic_raw_posting(i, title="Software Engineer", salary=s, location="Austin, Texas")
+            for i, s in enumerate(advertised)]
+    max_only = synthetic_raw_posting(6, title="Software Engineer", salary=(0, 150_000), location="Austin, Texas")
+    del max_only["salary_min"]  # only salary_max present: used as the value
+    raws.append(max_only)
+    raws += [synthetic_raw_posting(i, title="Software Engineer", salary=s, predicted=True, location="Austin, Texas")
+             for i, s in ((7, (95_000, 95_000)), (8, (25, 25)))]
+    raws += [synthetic_raw_posting(i, title="Software Engineer", location="Austin, Texas") for i in range(9, 40)]
+
+    # annual values: 104,000 (50/h), 62,400 (30/h), 108,000 (9,000/month), 100,000, 130,000, 80,000, 150,000.
+    # 7 values (< 8, so no outlier filter); inclusive quartiles: 90,000 / 104,000 / 119,000.
+    narrative = BriefNarrative(
+        summary="Median advertised pay is 104,000 USD from 7 postings, middle 50% 90,000 USD to 119,000 USD.",
+        recommended_title="Software Engineer", outlook_reason="Demand is moderate.")
+    llm = FakeLLM(default_responses(
+        RequestAssessment=[assessment("Software Engineer", "Austin", "us")],
+        SearchPlan=[plan("Software Engineer", "Austin", "us")],
+        BriefNarrative=[narrative]), tool_turns=[search_turn("Software Engineer", "Austin", "us")])
+    result, _ = run(make_graph(llm, FakeJobsClient(raws, count=40)), "Software Engineer, Austin")
+
+    comp = result["stats"].compensation
+    assert comp.currency == "USD" and comp.converted_from is None
+    assert comp.advertised_count == 7 and comp.predicted_excluded == 2 and comp.outliers_removed == 0
+    assert comp.period_inferences == {"hourly": 2, "monthly": 1, "annual": 4}
+    assert (comp.p25, comp.median, comp.p75) == (90_000, 104_000, 119_000)
+    assert comp.disclosure_share == 0.175  # 7 / 40
+    assert sorted(comp.evidence_posting_ids) == [f"syn-{i}" for i in range(7)]  # no predicted, no missing
+
+    brief = result["brief"]
+    assert (brief.recommendations.salary_band.low, brief.recommendations.salary_band.high) == (90_000, 119_000)
+    assert brief.summary == narrative.summary and llm.calls["BriefNarrative"] == 1  # accepted first time
+    facts = build_facts(result, result["stats"])
+    assert "median 104,000 USD, middle 50% 90,000 USD to 119,000 USD, from 7 postings" in facts
+    assert untraced_numbers(f"{brief.summary} {brief.hiring_outlook.reason}", facts) == []
+    assert any("2 salaries read as hourly" in a for a in brief.run_notes.assumptions)

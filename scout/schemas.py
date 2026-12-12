@@ -59,6 +59,9 @@ class SearchPlan(BaseModel):
     max_days_old: int = Field(ge=1, le=365)
     target_postings: int = Field(ge=10, le=500)
     rationale: str = Field(description="One sentence on why these titles and this location.")
+    # Copied from the request by plan_search. Adzuna has no work-mode filter, so only
+    # "remote" changes the search: the word is appended to the keywords.
+    work_mode: WorkMode = "any"
 
 
 class JobPosting(BaseModel):
@@ -148,9 +151,18 @@ class SkillStats(BaseModel):
     llm_marked_irrelevant: int
 
 
+class RemoteStats(BaseModel):
+    """Postings whose title or snippet mentions remote, work from home or hybrid work."""
+
+    mentions: int
+    share: float
+    searched_with_remote_keyword: int  # postings found by a query that already required 'remote'
+    evidence_posting_ids: list[str]
+
+
 class MarketInsight(BaseModel):
     id: str
-    dimension: Literal["demand", "compensation", "skills", "coverage"]
+    dimension: Literal["demand", "compensation", "skills", "work_mode", "coverage"]
     finding: str
     confidence: Confidence
     supporting_postings: int
@@ -178,6 +190,7 @@ class MarketStats(BaseModel):
     demand: DemandStats
     compensation: CompensationStats
     skills: SkillStats
+    remote: RemoteStats
     insights: list[MarketInsight]
     outlook_label: OutlookLabel
     outlook_confidence: Confidence

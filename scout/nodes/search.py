@@ -14,7 +14,18 @@ from scout.state import ScoutState
 def plan_text(plan: SearchPlan) -> str:
     return (f"- title variants: {plan.title_variants}\n- country_code: {plan.country_code}\n"
             f"- location: '{plan.location}'\n- max_days_old: {plan.max_days_old}\n"
-            f"- target postings: {plan.target_postings}")
+            f"- target postings: {plan.target_postings}\n- work_mode: {plan.work_mode}")
+
+
+def with_work_mode(keywords: str, work_mode: str) -> str:
+    """Adzuna has no work-mode filter. For remote, require the word in the ad via 'what'.
+
+    Other modes are left unfiltered (see config.REMOTE_SEARCH_KEYWORD).
+    """
+    word = config.REMOTE_SEARCH_KEYWORD
+    if work_mode != "remote" or word in keywords.lower().split():
+        return keywords
+    return f"{keywords} {word}"
 
 
 def call_search_model(state: ScoutState, deps: Deps) -> dict:
@@ -48,7 +59,12 @@ def call_search_model(state: ScoutState, deps: Deps) -> dict:
     calls = reply.tool_calls[:remaining]
     if len(reply.tool_calls) > remaining:
         notes.append(f"Model requested {len(reply.tool_calls)} searches; {remaining} allowed by budget.")
+    # Enforced here, not left to the model, so a remote request always searches for remote ads.
+    calls = [_apply_work_mode(c, plan.work_mode) for c in calls]
+    if calls != reply.tool_calls:
         reply = reply.model_copy(update={"tool_calls": calls})
+    if plan.work_mode == "remote" and calls:
+        notes.append(f"Work mode is remote: '{config.REMOTE_SEARCH_KEYWORD}' added to the search keywords.")
     return {
         "messages": [*new_messages, reply],
         "attempt_calls": attempt_calls + len(calls),
@@ -57,6 +73,13 @@ def call_search_model(state: ScoutState, deps: Deps) -> dict:
         "models_used": [model],
         "assumptions": notes,
     }
+
+
+def _apply_work_mode(call: dict, work_mode: str) -> dict:
+    keywords = call["args"].get("keywords")
+    if call["name"] != "search_jobs" or not isinstance(keywords, str):
+        return call  # malformed calls are reported by the tool, not repaired here
+    return {**call, "args": {**call["args"], "keywords": with_work_mode(keywords, work_mode)}}
 
 
 def _plan_driven_calls(plan: SearchPlan, limit: int) -> AIMessage:
