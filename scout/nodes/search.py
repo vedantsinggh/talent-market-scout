@@ -36,8 +36,7 @@ def call_search_model(state: ScoutState, deps: Deps) -> dict:
 
     notes: list[str] = []
     try:
-        reply = deps.llm.with_tools([deps.search_tool]).invoke([system, *history])
-        model = deps.llm.primary_name
+        reply, model = deps.llm.invoke_with_tools([deps.search_tool], [system, *history])
     except Exception as exc:
         if attempt_calls:
             return {"messages": new_messages,

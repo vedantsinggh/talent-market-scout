@@ -1,6 +1,6 @@
 """LLM access: structured output with validation retries and a fallback model.
 
-Nodes depend on two methods, structured() and with_tools(), so tests can pass a
+Nodes depend on two methods, structured() and invoke_with_tools(), so tests can pass a
 scripted fake instead of Gemini.
 """
 
@@ -8,7 +8,7 @@ import logging
 from typing import TypeVar
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from pydantic import BaseModel
 
 from scout import config
@@ -27,7 +27,6 @@ class LLM:
         self._candidates = [(primary_name, primary)]
         if fallback is not None:
             self._candidates.append((fallback_name, fallback))
-        self._primary = primary
         self.primary_name = primary_name
 
     def structured(self, schema: type[SchemaT], messages: list[BaseMessage]) -> tuple[SchemaT, str]:
@@ -44,7 +43,7 @@ class LLM:
                 try:
                     result = runnable.invoke(attempt_messages)
                 except Exception as exc:  # provider errors: quota, 5xx, timeout
-                    errors.append(f"{name} attempt {attempt}: {type(exc).__name__}: {exc}")
+                    errors.append(f"{name} attempt {attempt}: {type(exc).__name__}: {str(exc)[:160]}")
                     log.warning("LLM call failed: %s", errors[-1])
                     break  # a provider error will not fix itself on immediate retry
                 if result.get("parsed") is not None:
@@ -57,18 +56,34 @@ class LLM:
                 )]
         raise StructuredOutputError("; ".join(errors))
 
-    def with_tools(self, tools: list):
-        return self._primary.bind_tools(tools)
+    def invoke_with_tools(self, tools: list, messages: list[BaseMessage]) -> tuple[AIMessage, str]:
+        """One tool-calling turn: the model may answer with tool_calls. Falls back on provider errors."""
+        errors: list[str] = []
+        for name, model in self._candidates:
+            try:
+                return model.bind_tools(tools).invoke(messages), name
+            except Exception as exc:
+                errors.append(f"{name}: {type(exc).__name__}: {str(exc)[:160]}")
+                log.warning("Tool-calling turn failed: %s", errors[-1])
+        raise RuntimeError("; ".join(errors))
 
 
 def build_gemini_llm() -> LLM:
+    from langchain_core.rate_limiters import InMemoryRateLimiter
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     def make(model_name: str) -> ChatGoogleGenerativeAI:
+        limiter = None
+        if config.LLM_REQUESTS_PER_MINUTE > 0:
+            # One token at a time: requests are spaced evenly, so parallel Send
+            # branches queue instead of bursting past the per-minute quota.
+            limiter = InMemoryRateLimiter(requests_per_second=config.LLM_REQUESTS_PER_MINUTE / 60,
+                                          check_every_n_seconds=0.2, max_bucket_size=1)
         return ChatGoogleGenerativeAI(
             model=model_name,
             timeout=config.LLM_TIMEOUT_SECONDS,
             max_retries=config.LLM_TRANSPORT_RETRIES,
+            rate_limiter=limiter,
         )
 
     return LLM(

@@ -29,7 +29,8 @@ def build_facts(state: ScoutState, stats: MarketStats) -> str:
         *[f"- [{i.confidence}] {i.finding}" for i in stats.insights],
         f"Outlook label: {stats.outlook_label} ({stats.outlook_confidence} confidence). Rule applied: {stats.outlook_rule}.",
         f"Outlook signals: {signals['matched_total']} matched postings, {signals['distinct_employers']} distinct "
-        f"employers, repost rate {pct(float(signals['repost_rate']))}, seniority {signals['seniority']}.",
+        f"employers, repost rate {pct(float(signals['repost_rate']))}"
+        + (f", seniority {signals['seniority']}." if signals["seniority"] != "any" else "."),
         "Candidate titles: " + "; ".join(f"{t.employer} ({t.postings} postings)" for t in stats.title_candidates),
         "Outlook is a demand-side proxy: the job board shows employer demand, not candidate supply.",
     ]

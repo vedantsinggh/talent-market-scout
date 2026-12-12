@@ -51,3 +51,25 @@ def test_falls_back_to_second_model_after_provider_error():
 def test_raises_when_everything_fails():
     with pytest.raises(StructuredOutputError):
         LLM(StubModel([BAD, BAD]), StubModel([BAD, BAD])).structured(City, [HumanMessage("x")])
+
+
+class ToolStub:
+    def __init__(self, result):
+        self.result = result
+
+    def bind_tools(self, tools):
+        stub = self
+
+        class Bound:
+            def invoke(self, messages):
+                if isinstance(stub.result, Exception):
+                    raise stub.result
+                return stub.result
+        return Bound()
+
+
+def test_tool_turn_falls_back_to_second_model():
+    from langchain_core.messages import AIMessage
+    reply, model = LLM(ToolStub(RuntimeError("429")), ToolStub(AIMessage(content="ok")), "p", "f") \
+        .invoke_with_tools([], [HumanMessage("x")])
+    assert model == "f" and reply.content == "ok"

@@ -17,6 +17,9 @@ FALLBACK_MODEL = os.getenv("SCOUT_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 LLM_TIMEOUT_SECONDS = 90
 LLM_TRANSPORT_RETRIES = 2  # retries inside the SDK for network/5xx errors
 STRUCTURED_OUTPUT_ATTEMPTS = 2  # validation retries per model before falling back
+# Client-side request spacing per model. Gemini's free tier allows 5 requests/minute
+# per model (observed as HTTP 429 on 2026-12-12). 0 disables the limiter (paid tier).
+LLM_REQUESTS_PER_MINUTE = float(os.getenv("SCOUT_LLM_RPM", "5"))
 
 # --- Adzuna ----------------------------------------------------------------
 ADZUNA_BASE_URL = "https://api.adzuna.com/v1/api/jobs"

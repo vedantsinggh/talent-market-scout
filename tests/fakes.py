@@ -117,18 +117,13 @@ class FakeLLM:
             raise out
         return out, self.primary_name
 
-    def with_tools(self, tools):
-        fake = self
-
-        class Bound:
-            def invoke(self, messages):
-                fake.tool_calls_made += 1
-                turns = fake.tool_turns
-                out = turns(messages) if callable(turns) else (turns.pop(0) if turns else AIMessage(content="done"))
-                if isinstance(out, Exception):
-                    raise out
-                return out
-        return Bound()
+    def invoke_with_tools(self, tools, messages):
+        self.tool_calls_made += 1
+        turns = self.tool_turns
+        out = turns(messages) if callable(turns) else (turns.pop(0) if turns else AIMessage(content="done"))
+        if isinstance(out, Exception):
+            raise out
+        return out, self.primary_name
 
 
 def default_responses(**overrides) -> dict:
