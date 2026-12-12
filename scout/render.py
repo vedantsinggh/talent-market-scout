@@ -56,7 +56,11 @@ def brief_to_markdown(brief: MarketBrief) -> str:
     if notes.assumptions:
         lines.append("- Assumptions:")
         lines += [f"  - {a}" for a in notes.assumptions]
+    usage = notes.llm_usage
+    tokens_in, tokens_out = ("unknown" if n is None else n for n in (usage.input_tokens, usage.output_tokens))
     lines += [f"- Models: {', '.join(notes.models_used)}",
+              f"- LLM calls: {usage.calls} ({usage.fallback_calls} fallback, {usage.failed_calls} failed), "
+              f"tokens {tokens_in} in / {tokens_out} out, {usage.seconds:.1f}s",
               f"- Generated: {notes.generated_at:%Y-%m-%d %H:%M} UTC",
               f"- Data source: {notes.data_source}", ""]
     return "\n".join(lines)

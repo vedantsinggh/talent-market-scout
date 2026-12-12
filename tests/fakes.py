@@ -8,10 +8,12 @@ from datetime import datetime, timedelta, timezone
 from langchain_core.messages import AIMessage
 
 from scout.adzuna import AdzunaError, SearchResult
+from scout.llm import LLMError
 from scout.schemas import (
     BatchSkills,
     BriefNarrative,
     HiringRequest,
+    LLMCall,
     PostingSkills,
     RequestAssessment,
     SearchPlan,
@@ -98,33 +100,57 @@ def skills_from_listing(messages) -> BatchSkills:
     return BatchSkills(postings=out)
 
 
+FAKE_USAGE = {"input_tokens": 100, "output_tokens": 20}
+
+
 class FakeLLM:
     """Scripted LLM. responses maps schema name -> list (consumed in order) or callable(messages).
-    An Exception in the list is raised. tool_turns works the same for the tool-calling model."""
+    An Exception in the list is raised. tool_turns works the same for the tool-calling model.
+
+    Every call returns LLMCall records like the real LLM. usage is the token count each
+    successful call reports (None: the provider reported none). Purposes in fallback_for
+    (schema names, or "search_tools") record a failed primary call before the fallback
+    model answers. A scripted LLMError carries one failed primary record."""
 
     primary_name = "fake-llm"
+    fallback_name = "fake-fallback"
 
-    def __init__(self, responses: dict | None = None, tool_turns=None):
+    def __init__(self, responses: dict | None = None, tool_turns=None, usage: dict | None = FAKE_USAGE,
+                 fallback_for: frozenset[str] = frozenset()):
         self.responses = responses or {}
         self.tool_turns = tool_turns if tool_turns is not None else []
+        self.usage = usage
+        self.fallback_for = fallback_for
         self.calls: dict[str, int] = defaultdict(int)
         self.tool_calls_made = 0
+
+    def _record(self, purpose: str, model: str, ok: bool) -> LLMCall:
+        usage = (self.usage or {}) if ok else {}
+        return LLMCall(purpose=purpose, model=model, ok=ok, is_fallback=model == self.fallback_name, attempt=1,
+                       input_tokens=usage.get("input_tokens"), output_tokens=usage.get("output_tokens"),
+                       seconds=0.5)
+
+    def _finish(self, purpose: str, out):
+        if isinstance(out, Exception):
+            if isinstance(out, LLMError):
+                out.calls = [self._record(purpose, self.primary_name, False)]
+            raise out
+        if purpose in self.fallback_for:
+            return out, self.fallback_name, [self._record(purpose, self.primary_name, False),
+                                             self._record(purpose, self.fallback_name, True)]
+        return out, self.primary_name, [self._record(purpose, self.primary_name, True)]
 
     def structured(self, schema, messages):
         self.calls[schema.__name__] += 1
         handler = self.responses[schema.__name__]
         out = handler(messages) if callable(handler) else handler.pop(0) if len(handler) > 1 else handler[0]
-        if isinstance(out, Exception):
-            raise out
-        return out, self.primary_name
+        return self._finish(schema.__name__, out)
 
     def invoke_with_tools(self, tools, messages):
         self.tool_calls_made += 1
         turns = self.tool_turns
         out = turns(messages) if callable(turns) else (turns.pop(0) if turns else AIMessage(content="done"))
-        if isinstance(out, Exception):
-            raise out
-        return out, self.primary_name
+        return self._finish("search_tools", out)
 
 
 def default_responses(**overrides) -> dict:

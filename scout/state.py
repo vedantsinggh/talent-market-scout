@@ -1,9 +1,9 @@
 """Graph state. README.md has the field-by-field table.
 
-Most fields are overwritten by the node that owns them. Three use reducers:
+Most fields are overwritten by the node that owns them. Some use reducers:
 - messages: add_messages, so the search loop's AI and tool messages accumulate.
-- clarifications, skill_extractions, assumptions: operator.add, so parallel
-  Send branches and repeated clarify rounds append instead of overwriting.
+- clarifications, skill_extractions, models_used, llm_calls, assumptions: operator.add,
+  so parallel Send branches and repeated clarify rounds append instead of overwriting.
 """
 
 import operator
@@ -16,6 +16,7 @@ from scout.schemas import (
     ClarificationExchange,
     HiringRequest,
     JobPosting,
+    LLMCall,
     MarketBrief,
     MarketStats,
     PostingSkills,
@@ -64,6 +65,7 @@ class ScoutState(TypedDict, total=False):
     brief: MarketBrief
     brief_markdown: str
     models_used: Annotated[list[str], operator.add]
+    llm_calls: Annotated[list[LLMCall], operator.add]  # one record per LLM invocation
     assumptions: Annotated[list[str], operator.add]
 
 

@@ -47,10 +47,11 @@ def call_search_model(state: ScoutState, deps: Deps) -> dict:
 
     notes: list[str] = []
     try:
-        reply, model = deps.llm.invoke_with_tools([deps.search_tool], [system, *history])
+        reply, model, llm_calls = deps.llm.invoke_with_tools([deps.search_tool], [system, *history])
     except Exception as exc:
+        llm_calls = getattr(exc, "calls", [])
         if attempt_calls:
-            return {"messages": new_messages,
+            return {"messages": new_messages, "llm_calls": llm_calls,
                     "assumptions": [f"Search model failed mid-attempt ({type(exc).__name__}); kept results so far."]}
         reply = _plan_driven_calls(plan, remaining)
         model = "plan-driven fallback"
@@ -71,6 +72,7 @@ def call_search_model(state: ScoutState, deps: Deps) -> dict:
         "search_calls_made": total_calls + len(calls),
         "attempt_model_turns": turns + 1,
         "models_used": [model],
+        "llm_calls": llm_calls,
         "assumptions": notes,
     }
 

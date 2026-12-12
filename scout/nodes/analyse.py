@@ -19,11 +19,11 @@ def extract_skills_batch(payload: SkillBatchInput, deps: Deps) -> dict:
     postings = payload["postings"]
     listing = "\n".join(f"[{p.id}] {p.title} :: {p.description}" for p in postings)
     try:
-        result, model = deps.llm.structured(
+        result, model, calls = deps.llm.structured(
             BatchSkills,
             [SystemMessage(prompts.SKILLS_SYSTEM.format(role=payload["role"])), HumanMessage(listing)],
         )
-        return {"skill_extractions": result.postings, "models_used": [model]}
+        return {"skill_extractions": result.postings, "models_used": [model], "llm_calls": calls}
     except StructuredOutputError as exc:
         fallback = [PostingSkills(posting_id=p.id, is_relevant=True,
                                   skills=sorted(dictionary_skills(f"{p.title} {p.description}")))
@@ -31,6 +31,7 @@ def extract_skills_batch(payload: SkillBatchInput, deps: Deps) -> dict:
         return {
             "skill_extractions": fallback,
             "skill_fallback_batches": [payload["batch_index"]],
+            "llm_calls": exc.calls,
             "assumptions": [f"Skill batch {payload['batch_index']} used dictionary matching "
                             f"after LLM failure: {str(exc)[:160]}"],
         }

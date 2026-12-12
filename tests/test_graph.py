@@ -218,6 +218,8 @@ def test_more_than_200_postings_are_split_into_parallel_batches(monkeypatch):
     expected_batches = -(-analysed // config.SKILL_BATCH_SIZE)
     assert llm.calls["BatchSkills"] == expected_batches
     assert len({e.posting_id for e in result["skill_extractions"]}) == analysed
+    # every parallel branch's usage record survives the operator.add merge
+    assert sum(c.purpose == "BatchSkills" for c in result["llm_calls"]) == expected_batches
 
 
 # --- Output integrity -------------------------------------------------------------
@@ -242,6 +244,32 @@ def test_structured_output_failure_falls_back_without_crashing():
     brief = result["brief"]
     assert brief.summary and brief.recommendations.top_skills  # dictionary fallback found SQL etc.
     assert any("dictionary matching" in a for a in brief.run_notes.assumptions)
+    assert brief.run_notes.llm_usage.failed_calls == 2  # the skill batch and the brief prose
+
+
+# --- LLM usage accounting ------------------------------------------------------
+
+def test_llm_usage_totals_across_full_run_with_fallback():
+    llm = FakeLLM(default_responses(), tool_turns=[search_turn(pages=(1, 2))], fallback_for={"SearchPlan"})
+    result, _ = run(make_graph(llm, FakeJobsClient(synthetic_postings(80), count=209)), "Data Analyst, Bangalore")
+    usage = result["brief"].run_notes.llm_usage
+    answered = sum(llm.calls.values()) + llm.tool_calls_made  # one answer per scripted call
+    assert answered == 1 + 1 + 2 + llm.calls["BatchSkills"] + 1  # assess, plan, two search turns, batches, brief
+    assert usage.calls == answered + 1  # plus the failed primary call before the fallback
+    assert usage.calls_by_model == {"fake-llm": answered, "fake-fallback": 1}
+    assert (usage.fallback_calls, usage.failed_calls, usage.calls_without_token_usage) == (1, 1, 1)
+    assert (usage.input_tokens, usage.output_tokens) == (100 * answered, 20 * answered)
+    assert usage.seconds == 0.5 * usage.calls
+    assert "- LLM calls:" in result["brief_markdown"]
+
+
+def test_llm_usage_is_null_when_provider_reports_none():
+    llm = FakeLLM(default_responses(), tool_turns=[search_turn()], usage=None)
+    result, _ = run(make_graph(llm, FakeJobsClient(synthetic_postings(40), count=40)), "Data Analyst, Bangalore")
+    usage = result["brief"].run_notes.llm_usage
+    assert usage.calls > 0 and usage.calls_without_token_usage == usage.calls
+    assert usage.input_tokens is None and usage.output_tokens is None
+    assert "tokens unknown in / unknown out" in result["brief_markdown"]
 
 
 def test_skills_hallucinated_by_model_are_not_counted():
