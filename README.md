@@ -1,0 +1,211 @@
+# Talent Market Scout
+
+A LangGraph agent that turns a hiring request such as "Data Analyst, Bangalore" into a short market brief: how many postings are open, what they pay, which skills employers ask for, and how hard the role is likely to be to hire. It asks clarifying questions when the request is ambiguous ("Engineer, Texas"), searches real postings through the Adzuna API with model-driven tool calls, computes every statistic in Python, and outputs JSON plus Markdown.
+
+The design rule behind most decisions: **the LLM never produces a number.** Python computes counts, shares and percentiles from the postings. The LLM interprets the request, chooses search queries, extracts skills from ad text, and writes three short prose fields. A check rejects any prose that contains a number not present in the computed facts.
+
+## Quick start
+
+Requires Python 3.12+ (developed on 3.14).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # add ADZUNA_APP_ID, ADZUNA_APP_KEY, GOOGLE_API_KEY
+```
+
+- Adzuna key: free at <https://developer.adzuna.com>.
+- Gemini key: <https://aistudio.google.com/apikey>. On the free tier keep `SCOUT_LLM_RPM=5`. Daily quota is small (20 requests/day per model was observed for `gemini-3.5-flash`), and one run uses about 7 to 9 requests. With billing enabled, set `SCOUT_LLM_RPM=0`.
+
+```bash
+# Command line: questions are asked with input()
+python -m scout.cli "Data Analyst, Bangalore"
+python -m scout.cli "Engineer, Texas" --approve-plan --save out/engineer_texas
+
+# Web UI
+streamlit run app.py
+
+# Tests: no network; fake LLM and synthetic postings
+python -m pytest -q
+```
+
+## The graph
+
+All wiring is in [`scout/graph.py`](scout/graph.py). Routers are in [`scout/routing.py`](scout/routing.py). Dashed edges are conditional.
+
+```mermaid
+flowchart TD
+    START([start]) --> load_preferences
+    load_preferences --> assess_request
+    assess_request -.->|unclear and rounds left| ask_clarification
+    assess_request -.->|clear, or 2 rounds used| plan_search
+    ask_clarification -->|"interrupt(); resume with answers"| assess_request
+    plan_search -.->|plan approval on| review_plan
+    plan_search -.->|approval off| call_search_model
+    review_plan -->|"interrupt(); approve or edit"| call_search_model
+    call_search_model -.->|tool_calls| run_search_tools
+    run_search_tools --> call_search_model
+    call_search_model -.->|no tool_calls / budget spent| collect_postings
+    collect_postings -.->|too few and broaden attempts < 2| broaden_search
+    broaden_search --> call_search_model
+    collect_postings -.->|"enough, or retries used: Send per batch"| extract_skills_batch
+    collect_postings -.->|zero postings| compute_market_stats
+    extract_skills_batch --> compute_market_stats
+    compute_market_stats --> write_brief
+    write_brief --> save_preferences
+    save_preferences --> END([end])
+```
+
+The two required decisions:
+
+1. **Is the request clear?** `route_after_assessment` reads the `RequestAssessment` written by `assess_request`. If it's unclear and rounds remain, the graph goes to `ask_clarification`, which calls `interrupt()`. After the user answers, the graph goes back to `assess_request`, not forward. A vague answer ("not sure") therefore gets one sharper follow-up question. After `MAX_CLARIFICATION_ROUNDS = 2`, the agent proceeds and records its interpretation as an assumption.
+2. **Are there enough relevant postings?** `route_after_collect` compares unique relevant postings with `MIN_RELEVANT_POSTINGS = 30`:
+   - Below that, it goes to `broaden_search`, at most twice. Attempt 1 drops seniority words and widens the window to 60 days. Attempt 2 searches the whole country over 90 days.
+   - With enough postings, or with retries used up, it fans out one `Send` per batch of 40 postings for parallel skill extraction.
+   - A run that ends short of the target gets a Low-confidence "coverage" insight at the top of the brief.
+
+### Why these nodes are separate
+
+Each node has one reason to exist and is testable on its own:
+
+- **`assess_request` and `ask_clarification` are separate because of how `interrupt()` resumes.** On resume, LangGraph re-runs the interrupted node from its first line. If the LLM call that writes the questions lived in the same node, it would run again, cost a request, and could produce different questions. `ask_clarification` therefore has no side effects before `interrupt()`.
+- **`call_search_model` and `run_search_tools` form the standard tool loop.** The model's `AIMessage.tool_calls` are executed by `ToolNode`, and the resulting `ToolMessage`s go back to the model. The loop ends when the model stops asking, or when the graph's call budget runs out (`MAX_SEARCH_CALLS_PER_ATTEMPT = 4`, `MAX_SEARCH_CALLS_PER_RUN = 8`).
+- **`collect_postings` is pure Python and rebuilds the posting set from every tool result so far.** Re-running it after a broaden step gives the same result plus the new postings.
+- **`compute_market_stats` contains no LLM call.** That is where every number in the brief is computed.
+
+## State
+
+`ScoutState` is a `TypedDict` ([`scout/state.py`](scout/state.py)). Values inside it are Pydantic models from [`scout/schemas.py`](scout/schemas.py). Most fields are overwritten by the node that owns them. Fields marked *append* use a reducer.
+
+| Field | Written by | Purpose |
+|---|---|---|
+| `raw_request`, `user_id`, `require_plan_approval` | caller | Input. `user_id` keys the long-term Store. |
+| `preferences` | `load_preferences` | Currency remembered from earlier runs. |
+| `request` | `assess_request` | Role, location, Adzuna country code, seniority, work mode, currency. |
+| `currency_source` | `assess_request` | `user` / `memory` / `local`. Only `user` currencies are saved back. |
+| `assessment` | `assess_request` | `is_clear`, ambiguities, 1 to 3 questions. Read by router 1. |
+| `clarifications` *(append)* | `ask_clarification` | Q&A per round. Goes into run notes. |
+| `clarification_rounds` | `ask_clarification` | Bounds the clarify loop. |
+| `search_plan` | `plan_search`, `review_plan`, `broaden_search` | Title variants, country, location, window, target count. |
+| `relevance_titles` | `plan_search`, `review_plan` | Titles a posting must match to count as relevant. |
+| `plan_feedback` | `review_plan` | What the user changed, if anything. |
+| `messages` *(add_messages)* | search loop | The model's tool calls and the tool results. Only the search loop uses messages. |
+| `search_calls_made`, `attempt_calls`, `attempt_model_turns` | `call_search_model` | Budget counters. Per-attempt counters reset on broaden. |
+| `broaden_attempts` | `broaden_search` | 0 to 2. Read by router 2. |
+| `postings` | `collect_postings` | Normalised, relevant, deduplicated `JobPosting`s. |
+| `api_total_matches` | `collect_postings` | Adzuna's `count`: total matches, as opposed to postings analysed. |
+| `duplicates_removed`, `queries_run`, `live_api_calls`, `cached_api_calls`, `search_errors`, `collection_notes` | `collect_postings` | Run notes. Rebuilt on every collect, so overwritten. |
+| `skill_extractions` *(append)* | `extract_skills_batch` | Parallel `Send` branches merge here. |
+| `skill_fallback_batches` *(append)* | `extract_skills_batch` | Batches handled by dictionary matching after an LLM failure. |
+| `stats` | `compute_market_stats` | `MarketStats`: the only source of numbers in the brief. |
+| `brief`, `brief_markdown` | `write_brief` | Final `MarketBrief` and its Markdown rendering. |
+| `models_used`, `assumptions` *(append)* | any node | Run notes. |
+
+## Human in the loop
+
+- **Pausing:** `ask_clarification` calls `interrupt({"type": "clarification", "questions": [...]})`. The run stops, and the checkpointer stores the state under the run's `thread_id`.
+- **Resuming:** the caller resumes with `graph.invoke(Command(resume=answers), {"configurable": {"thread_id": same_id}})`. LangGraph reloads that checkpoint and re-runs `ask_clarification` from the top. This time `interrupt()` returns `answers`, and the node writes them to `clarifications`.
+- **The checkpointer** is an `InMemorySaver`. The Pydantic state classes are registered in its serializer allowlist. Without that, LangGraph warns that a future version will refuse to load them.
+- **Second pause (optional):** with `require_plan_approval=True` (`--approve-plan`, or the sidebar checkbox), `review_plan` pauses before any API call. Resume with `{"action": "approve"}` or `{"action": "edit", "plan": {...}}`. Invalid edits are rejected by `SearchPlan` validation, the original plan is kept, and the rejection is recorded.
+- **In the web UI,** the compiled graph, checkpointer and Store are created once per server process (`st.cache_resource`). The browser session holds only its `thread_id`. Each Streamlit rerun reads `graph.get_state(config).interrupts` to decide whether to show questions, the plan editor, or the brief.
+- **Long-term memory (stretch):** a currency the user names explicitly ("... in USD") is saved to the LangGraph Store under `("preferences", user_id)`. The next run for that user applies it when no currency is named, and the brief records the source. The CLI uses an in-memory Store, so memory lasts for one process. The Streamlit server keeps it across runs and sessions until restart.
+
+## Tool calling
+
+`search_jobs` ([`scout/tools.py`](scout/tools.py)) is a LangChain `@tool`:
+- It has a Pydantic argument schema: page 1 to 10, window 1 to 365 days.
+- It is bound to Gemini with `bind_tools`.
+- It uses `response_format="content_and_artifact"`. The model reads a short summary ("1033 postings match... sample titles..."). The raw postings travel in `ToolMessage.artifact`, which only `collect_postings` reads, so postings never go back into the model's context.
+
+The model chooses keywords, location and pages. For example, after seeing that "Software Engineer" matched 1,033 postings, it asked for page 2 rather than trying a variant. The graph owns the budget and the stopping rule.
+
+API failures never raise out of the tool:
+- The Adzuna client retries 429, 5xx and timeouts with exponential backoff, 3 attempts in total. It never assumes an error body is JSON: a live 503 came back as an HTML page.
+- On final failure the tool returns `ERROR: ...`. The model can try something else, and the error appears in the brief's run notes.
+- Responses are cached on disk for 24 h, keyed by query.
+- `ADZUNA_LIVE_CALL_LIMIT` hard-stops live calls across runs, to protect the free quota.
+
+## Where the numbers come from
+
+| Brief part | Produced by |
+|---|---|
+| Every count, share, percentile, posting count, evidence id | `scout/analysis.py` (Python) |
+| Confidence tags, hiring outlook label | Rules in `scout/analysis.py`, thresholds in `scout/config.py` |
+| Summary, outlook reason, choice of title from observed titles | Gemini, given only the computed facts |
+| Run notes | Assembled from state |
+
+- **Number guard** ([`scout/guard.py`](scout/guard.py)): every number in the LLM's prose must appear in the facts text it was given. On a violation the model gets one retry with the offending numbers listed, then a template sentence built from the insights is used instead.
+- **Recommended title:** the model's suggestion must be one of the five most common observed titles.
+- **Evidence:** every insight carries `supporting_postings`, up to 10 `evidence_posting_ids` (Adzuna ids), and a `calculation` string. The UI's evidence panel links each id to the original ad.
+
+Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS.md). In short:
+- **Pay** uses only advertised salaries: Adzuna's own estimates (`salary_is_predicted = "1"`) are excluded and counted. Each posting's midpoint is annualised when it looks hourly or monthly. Tukey-fence outliers are dropped. The brief reports median, P25 and P75, but only when at least 5 salaries exist.
+- **Duplicates** are keyed on title + employer + description fingerprint, not location: live data showed the same ad copied across three cities under different ids.
+- **Skills** proposed by the LLM are kept only if their wording appears in that posting's text. Aliases are merged (Postgres = PostgreSQL), each skill counts once per posting, and skills are ranked by number of distinct employers so one employer's boilerplate can't top the list.
+
+## Robustness
+
+| Situation | Behaviour | Test |
+|---|---|---|
+| Ambiguous request | Pauses with 1 to 3 questions, resumes on the same thread | `test_ambiguous_request_pauses_and_resumes_on_same_thread` |
+| Vague answer | Re-assessed. At most 2 rounds, then proceeds with recorded assumptions | `test_vague_answers_stop_after_max_rounds` |
+| Few postings | Broadens twice, then a Low-confidence coverage insight | `test_too_few_postings_broadens_twice_then_reports_insufficient_evidence` |
+| Adzuna down | Brief with 0 postings, errors listed, no salary band | `test_api_down_still_returns_honest_brief` |
+| 429 / 503 HTML / timeout | Retried with backoff, then an error string to the model | `tests/test_adzuna_and_tool.py` |
+| More than 200 postings | Split into batches of 40, extracted in parallel via `Send` | `test_more_than_200_postings_are_split_into_parallel_batches` |
+| Malformed LLM output | Validation error sent back once, then fallback model, then rule-based or dictionary fallback | `tests/test_llm.py`, `test_structured_output_failure_falls_back_without_crashing` |
+| LLM invents a number | Retry, then template | `test_invented_number_in_prose_is_replaced_by_template` |
+| LLM invents a skill | Dropped by the grounding check | `test_skills_hallucinated_by_model_are_not_counted` |
+| Hourly, monthly or missing pay | Annualised with a logged assumption, or excluded | `tests/test_analysis.py` |
+| Model asks for too many searches | Trimmed to budget, noted in run notes | `test_tool_calls_trimmed_to_budget` |
+| Unsupported country | Tool refuses without an HTTP call; brief explains | `test_tool_reports_unsupported_country_without_calling_api` |
+
+## Samples
+
+[`samples/`](samples/) holds two live runs from 2026-12-12. Each has `brief.json`, `brief.md`, and `questions.json` (questions asked and answers given). Both used `gemini-3.5-flash-lite`, because the free-tier daily quota for `gemini-3.5-flash` ran out during development. `scripts/run_samples.py` regenerates them.
+
+- `clear_data_analyst_bangalore`: no pause. 209 matched, 62 analysed. Only 6 of 62 postings advertise pay, so the pay insight is Low confidence.
+- `ambiguous_engineer_texas`: paused to ask which kind of engineer and which city, then resumed with "Software engineer" and "Austin". 1,033 matched, 89 analysed, 69 Adzuna-estimated salaries excluded.
+
+## Known limitations
+
+- **Snippets, not full ads.** Adzuna returns the first 500 characters of each description, often company boilerplate. Skill shares are lower bounds, and required and preferred skills cannot be told apart. Skill insights are capped at Medium confidence.
+- **Sparse pay data in some markets.** In the Bangalore sample about 10% of postings advertise pay. The brief says so instead of using Adzuna's estimated salaries.
+- **Pay period is inferred.** Adzuna has no period field. Values below per-currency ceilings are read as hourly or monthly. This is a heuristic and is logged when used.
+- **The outlook is demand-side only.** The job board shows employer demand, not candidate supply. "Hard to fill" is a proxy (high volume plus reposts or seniority), and outlook confidence is never High.
+- **Relevance is a title rule.** A posting counts if its title contains all core words of the role or a plan variant. Unusual titles are missed, and the plan's variants affect what counts. The LLM's per-posting relevance opinion is reported, not applied.
+- **Duplicate detection is heuristic.** Two genuinely separate openings with identical title, employer and description text would be merged.
+- **LLM steps are not deterministic.** Skill extraction can differ between runs over the same postings. Counts come only from grounded skills, but which skills surface can vary.
+- **Coverage.** One job board, at most 8 search calls per run (up to 400 postings), and only Adzuna's country sites. `in` and `us` were verified live.
+- **No currency conversion by default.** Without an explicit `SCOUT_FX_RATES` entry, pay stays in local currency and the brief says so. No exchange rate is bundled, because it would be an untraceable number.
+- **Memory is in-process.** The checkpointer and Store are in-memory. A server restart loses paused runs and preferences.
+
+## Data source and terms
+
+Job data comes from **The Adzuna API**. Adzuna's terms allow personal and academic research and evaluating the API on its free tier. Commercial analysis needs a written agreement with Adzuna. This repository is an assessment prototype:
+- Samples contain derived statistics and posting ids, not raw API responses.
+- The on-disk cache is git-ignored.
+- A deployed copy should be password-protected (`SCOUT_APP_PASSWORD`).
+
+## Layout
+
+```
+scout/
+  graph.py         nodes and edges
+  routing.py       conditional-edge functions
+  state.py         ScoutState
+  schemas.py       Pydantic models (LLM outputs, postings, stats, brief)
+  nodes/           intake (+ interrupts), search loop, analysis, brief, memory
+  adzuna.py        HTTP client: retries, cache, call cap
+  tools.py         search_jobs @tool
+  normalize.py     raw -> JobPosting, relevance, dedupe
+  skills.py        alias map, grounding, fallback extractor
+  analysis.py      all statistics, confidence, outlook
+  guard.py         number guard
+  llm.py           structured output with retry and fallback model
+  prompts.py, config.py, render.py, cli.py
+app.py             Streamlit UI
+tests/             47 offline tests (fake LLM, synthetic postings, mocked HTTP)
+samples/           two live runs
+docs/              ANALYSIS.md, WRITEUP.md
+```
