@@ -4,6 +4,7 @@ Every number in the brief is produced here, and every insight records the
 postings behind it and the calculation used.
 """
 
+import re
 import statistics
 from collections import Counter
 from datetime import datetime
@@ -20,6 +21,7 @@ from scout.schemas import (
     MarketStats,
     NormalizedSalary,
     PostingSkills,
+    RemoteStats,
     SalaryBand,
     SkillCount,
     SkillStats,
@@ -218,6 +220,28 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
                       fallback_batches=fallback_batches, llm_marked_irrelevant=irrelevant)
 
 
+# --- Work mode ---------------------------------------------------------------
+
+REMOTE_MENTION = re.compile(r"\b(?:remote|work[\s-]+from[\s-]+home|hybrid)\b", re.I)
+
+
+def mentions_remote(text: str) -> bool:
+    """Whole-word match, so 'remotely' and 'hybridization' do not count."""
+    return REMOTE_MENTION.search(text) is not None
+
+
+def compute_remote(postings: list[JobPosting]) -> RemoteStats:
+    """Lower bound: Adzuna snippets stop at 500 characters, and work mode is often stated later."""
+    ids = [p.id for p in postings if mentions_remote(f"{p.title} {p.description}")]
+    keyword = re.compile(rf"\b{re.escape(config.REMOTE_SEARCH_KEYWORD)}\b", re.I)
+    return RemoteStats(
+        mentions=len(ids),
+        share=round(len(ids) / len(postings), 3) if postings else 0.0,
+        searched_with_remote_keyword=sum(bool(keyword.search(p.search_keywords)) for p in postings),
+        evidence_posting_ids=ids,
+    )
+
+
 # --- Confidence ---------------------------------------------------------------
 
 def demand_confidence(d: DemandStats) -> Confidence:
@@ -242,6 +266,11 @@ def skill_confidence(s: SkillCount, analysed: int) -> Confidence:
             and s.employers >= config.SKILL_MEDIUM_EMPLOYERS):
         return "Medium"
     return "Low"
+
+
+def remote_confidence(d: DemandStats) -> Confidence:
+    """Capped at Medium, like skills: truncated snippets undercount mentions."""
+    return "Low" if demand_confidence(d) == "Low" else "Medium"
 
 
 # --- Hiring outlook -----------------------------------------------------------
@@ -279,7 +308,7 @@ def _ids(ids: list[str]) -> list[str]:
 
 
 def build_insights(postings: list[JobPosting], d: DemandStats, c: CompensationStats, s: SkillStats,
-                   role: str, location: str, max_days_old: int, insufficient: bool,
+                   r: RemoteStats, role: str, location: str, max_days_old: int, insufficient: bool,
                    broaden_attempts: int) -> list[MarketInsight]:
     all_ids = [p.id for p in postings]
     insights: list[MarketInsight] = []
@@ -344,6 +373,21 @@ def build_insights(postings: list[JobPosting], d: DemandStats, c: CompensationSt
             calculation="postings whose title or snippet mentions the skill (aliases merged), counted once each; "
                         "ranked by distinct employers, then postings",
             assumptions=["Adzuna snippets are 500 characters, so skill shares are lower bounds"]))
+
+    if d.analysed:
+        notes = ["Adzuna snippets are 500 characters, so the share is a lower bound"]
+        if r.searched_with_remote_keyword:
+            notes.append(f"{r.searched_with_remote_keyword} postings came from searches that required "
+                         f"'{config.REMOTE_SEARCH_KEYWORD}', so the share describes the filtered search, "
+                         f"not the whole market")
+        insights.append(MarketInsight(
+            id="remote_share", dimension="work_mode", confidence=remote_confidence(d),
+            finding=(f"{r.mentions} of {d.analysed} postings ({pct(r.share)}) mention remote, work from home "
+                     f"or hybrid work in the title or snippet."),
+            supporting_postings=r.mentions, evidence_posting_ids=_ids(r.evidence_posting_ids),
+            calculation="postings whose title or snippet contains the whole word remote or hybrid, or "
+                        "work from home, case-insensitive (REMOTE_MENTION), counted once each",
+            assumptions=notes))
     return insights
 
 
@@ -359,6 +403,7 @@ def compute_market_stats(postings: list[JobPosting], extractions: list[PostingSk
     demand = compute_demand(postings, matched_total, duplicates_removed, as_of)
     compensation, assumptions = compute_compensation(postings, requested_currency, parse_fx_rates(config.FX_RATES_ENV))
     skills = compute_skills(postings, extractions, fallback_batches)
+    remote = compute_remote(postings)
     insufficient = demand.analysed < config.MIN_RELEVANT_POSTINGS
     label, rule, signals = decide_outlook(demand, seniority)
 
@@ -368,8 +413,8 @@ def compute_market_stats(postings: list[JobPosting], extractions: list[PostingSk
                           basis=f"middle 50% of {compensation.advertised_count} advertised salaries")
 
     stats = MarketStats(
-        demand=demand, compensation=compensation, skills=skills,
-        insights=build_insights(postings, demand, compensation, skills, role, location or "the whole country",
+        demand=demand, compensation=compensation, skills=skills, remote=remote,
+        insights=build_insights(postings, demand, compensation, skills, remote, role, location or "the whole country",
                                 max_days_old, insufficient, broaden_attempts),
         outlook_label=label, outlook_confidence=outlook_confidence(demand),
         outlook_signals=signals, outlook_rule=rule, salary_band=band,

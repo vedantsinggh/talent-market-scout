@@ -2,7 +2,7 @@
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from scout import prompts
+from scout import config, prompts
 from scout.analysis import pct
 from scout.guard import untraced_numbers
 from scout.llm import StructuredOutputError
@@ -26,6 +26,10 @@ def build_facts(state: ScoutState, stats: MarketStats) -> str:
     signals = stats.outlook_signals
     lines = [
         f"Role: {request.role}. Location: {request.location or 'whole country'} ({request.country_code}).",
+        f"Requested work mode: {request.work_mode}."
+        + (f" {stats.remote.searched_with_remote_keyword} of {stats.demand.analysed} analysed postings came from "
+           f"searches that required '{config.REMOTE_SEARCH_KEYWORD}', so the remote share describes that filtered "
+           f"search, not the whole market." if stats.remote.searched_with_remote_keyword else ""),
         *[f"- [{i.confidence}] {i.finding}" for i in stats.insights],
         f"Outlook label: {stats.outlook_label} ({stats.outlook_confidence} confidence). Rule applied: {stats.outlook_rule}.",
         f"Outlook signals: {signals['matched_total']} matched postings, {signals['distinct_employers']} distinct "

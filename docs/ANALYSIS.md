@@ -46,6 +46,16 @@ Live calls on 2026-12-12 showed:
 4. Each canonical skill counts once per posting.
 5. **Ranking:** distinct employers first, then postings. One employer posting 12 ads with "the Search AI company" in its boilerplate otherwise put "AI" first for Austin software engineers.
 
+## Work mode
+
+Adzuna has no work-mode field or filter, so the requested work mode is used in two limited ways.
+
+1. **Search:** the plan copies `work_mode` from the request. Only `remote` changes the search: the word "remote" is appended to every query's `what` keywords (enforced in code, not left to the model), so Adzuna requires it somewhere in the ad. `onsite`, `hybrid` and `any` are not filtered: onsite is the unstated default in most ads, and requiring "hybrid" would drop hybrid roles whose ads do not use that word.
+2. **Remote share:** postings whose title or snippet contains the whole word "remote" or "hybrid", or "work from home" (case-insensitive, `REMOTE_MENTION`), divided by analysed postings. Limits:
+   - Snippets stop at 500 characters and work mode is often stated later in the ad, so the share is a lower bound.
+   - Negations and other senses still match ("no remote work", "remote sensing"); "remotely" does not.
+   - When the search required "remote", the share describes that filtered search, not the market. The insight and the brief facts say so, with the number of postings affected.
+
 ## Confidence
 
 | Dimension | High | Medium | Low | Why |
@@ -54,6 +64,7 @@ Live calls on 2026-12-12 showed:
 | Pay | ≥ 30 advertised and ≥ 30% disclose | ≥ 10 advertised | otherwise | Quartiles from fewer than 10 values move a lot when one value changes. Low disclosure means the sample may not be representative. |
 | Skill | never | share ≥ 20%, analysed ≥ 30, ≥ 5 employers | otherwise | Snippets are truncated, so shares are lower bounds. Employer spread separates a trend from one employer's template. |
 | Outlook | never | demand not Low | demand Low | No candidate-supply data, so the label is a proxy. |
+| Remote share | never | demand not Low | demand Low | Same snippet truncation as skills, so the share is a lower bound. |
 | Coverage insight | — | — | always, when analysed < 30 after retries | Tells the reader everything else is directional. |
 
 ## Hiring outlook

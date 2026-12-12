@@ -66,9 +66,10 @@ class FakeJobsClient:
 
 
 def assessment(role="Data Analyst", location="Bangalore", country="in", clear=True,
-               questions=None, currency=None) -> RequestAssessment:
+               questions=None, currency=None, work_mode="any") -> RequestAssessment:
     return RequestAssessment(
-        request=HiringRequest(role=role, location=location, country_code=country, currency=currency),
+        request=HiringRequest(role=role, location=location, country_code=country, currency=currency,
+                              work_mode=work_mode),
         is_clear=clear,
         ambiguities=[] if clear else ["role is ambiguous"],
         questions=questions or [],

@@ -114,6 +114,49 @@ def test_dictionary_fallback_skips_ambiguous_short_aliases():
     assert dictionary_skills("Go to the office; R&D team uses Python") == {"Python"}
 
 
+# --- work mode -------------------------------------------------------------------
+
+def test_remote_detector_matches_whole_words_case_insensitively():
+    assert analysis.mentions_remote("Fully REMOTE role")
+    assert analysis.mentions_remote("Hybrid: 3 days in office")
+    assert analysis.mentions_remote("Work from home allowed")
+    assert analysis.mentions_remote("work-from-home Fridays")
+    assert analysis.mentions_remote("Remote-sensing analyst")  # known false positive, see docs/ANALYSIS.md
+    assert not analysis.mentions_remote("Works remotely with clients")
+    assert not analysis.mentions_remote("Hybridization lab; office based")
+
+
+def test_remote_share_insight_counts_title_or_snippet_with_evidence():
+    ps = [posting(1, title="Remote Data Analyst"), posting(2, description="Hybrid role, SQL needed."),
+          posting(3), posting(4)]
+    remote = analysis.compute_remote(ps)
+    assert (remote.mentions, remote.share, remote.evidence_posting_ids) == (2, 0.5, ["syn-1", "syn-2"])
+    assert remote.searched_with_remote_keyword == 0  # posting() searched "data analyst"
+
+    d = analysis.compute_demand(ps, 4, 0, NOW)
+    c, _ = analysis.compute_compensation(ps, None, {})
+    s = analysis.compute_skills(ps, [], fallback_batches=0)
+    insight = next(i for i in analysis.build_insights(ps, d, c, s, remote, "Data Analyst", "Bangalore", 30,
+                                                      True, 0) if i.id == "remote_share")
+    assert insight.finding.startswith("2 of 4 postings (50%) mention remote")
+    assert insight.supporting_postings == 2 and insight.evidence_posting_ids == ["syn-1", "syn-2"]
+    assert insight.confidence == "Low"  # demand confidence is Low with 4 postings
+    assert len(insight.assumptions) == 1  # snippet caveat only; no remote keyword in the searches
+
+
+def test_remote_share_flags_postings_found_by_remote_keyword_search():
+    ps = [normalize_posting(synthetic_raw_posting(i), "in", "Data Analyst remote") for i in range(30)]
+    remote = analysis.compute_remote(ps)
+    d = analysis.compute_demand(ps, 30, 0, NOW)
+    c, _ = analysis.compute_compensation(ps, None, {})
+    s = analysis.compute_skills(ps, [], fallback_batches=0)
+    insight = next(i for i in analysis.build_insights(ps, d, c, s, remote, "Data Analyst", "Bangalore", 30,
+                                                      False, 0) if i.id == "remote_share")
+    assert remote.searched_with_remote_keyword == 30
+    assert insight.confidence == "Medium"  # demand Medium; capped below High like skills
+    assert any("filtered search" in a for a in insight.assumptions)
+
+
 # --- confidence and outlook -------------------------------------------------------
 
 def demand(analysed, matched, employers=20, dups=0):
