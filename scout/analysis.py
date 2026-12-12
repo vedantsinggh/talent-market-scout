@@ -203,9 +203,15 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
             skill_postings.setdefault(key, set()).add(posting.id)
 
     analysed = len(postings)
-    ranked = sorted(skill_postings.items(), key=lambda kv: (-len(kv[1]), kv[0]))
-    top = [SkillCount(skill=display[skill], postings=len(ids), share=round(len(ids) / analysed, 3),
-                      evidence_posting_ids=sorted(ids))
+
+    def employers(ids: set[str]) -> int:
+        return len({normalize_company(by_id[i].company) for i in ids})
+
+    # Rank by distinct employers first: one employer posting 12 ads with the same
+    # boilerplate ("the Search AI company") should not top the skills list.
+    ranked = sorted(skill_postings.items(), key=lambda kv: (-employers(kv[1]), -len(kv[1]), kv[0]))
+    top = [SkillCount(skill=display[skill], postings=len(ids), employers=employers(ids),
+                      share=round(len(ids) / analysed, 3), evidence_posting_ids=sorted(ids))
            for skill, ids in ranked[:config.TOP_SKILLS]]
     with_skills = len({pid for ids in skill_postings.values() for pid in ids})
     return SkillStats(top=top, postings_with_skills=with_skills, ungrounded_dropped=ungrounded,
@@ -232,7 +238,8 @@ def pay_confidence(c: CompensationStats) -> Confidence:
 
 def skill_confidence(s: SkillCount, analysed: int) -> Confidence:
     """Capped at Medium: Adzuna returns only a 500-character snippet of each ad."""
-    if s.share >= config.SKILL_MEDIUM_SHARE and analysed >= config.SKILL_MEDIUM_ANALYSED:
+    if (s.share >= config.SKILL_MEDIUM_SHARE and analysed >= config.SKILL_MEDIUM_ANALYSED
+            and s.employers >= config.SKILL_MEDIUM_EMPLOYERS):
         return "Medium"
     return "Low"
 
@@ -331,9 +338,11 @@ def build_insights(postings: list[JobPosting], d: DemandStats, c: CompensationSt
     for i, skill in enumerate(s.top[:5], start=1):
         insights.append(MarketInsight(
             id=f"skill_{i}", dimension="skills", confidence=skill_confidence(skill, d.analysed),
-            finding=f"{skill.skill} is mentioned in {skill.postings} of {d.analysed} postings ({pct(skill.share)}).",
+            finding=(f"{skill.skill} is mentioned in {skill.postings} of {d.analysed} postings ({pct(skill.share)}) "
+                     f"from {skill.employers} employer{'s' if skill.employers != 1 else ''}."),
             supporting_postings=skill.postings, evidence_posting_ids=_ids(skill.evidence_posting_ids),
-            calculation="postings whose title or snippet mentions the skill (aliases merged), counted once each",
+            calculation="postings whose title or snippet mentions the skill (aliases merged), counted once each; "
+                        "ranked by distinct employers, then postings",
             assumptions=["Adzuna snippets are 500 characters, so skill shares are lower bounds"]))
     return insights
 

@@ -154,3 +154,13 @@ def test_containment_canonicalisation_and_case_folding():
           PostingSkills(posting_id=p2.id, skills=["Reporting"], is_relevant=True)]
     stats = analysis.compute_skills([p1, p2], ex, fallback_batches=0)
     assert [(s.skill, s.postings) for s in stats.top] == [("reporting", 2)]
+
+
+def test_skills_ranked_by_employer_spread_not_one_employers_boilerplate():
+    boiler = [posting(i, company="Elastic", description=f"Elastic, the Search AI company. Ref {i}") for i in range(6)]
+    spread = [posting(10 + i, company=f"Co {i}", description="SQL needed") for i in range(3)]
+    ex = [PostingSkills(posting_id=p.id, skills=["AI"], is_relevant=True) for p in boiler] + \
+         [PostingSkills(posting_id=p.id, skills=["SQL"], is_relevant=True) for p in spread]
+    stats = analysis.compute_skills(boiler + spread, ex, fallback_batches=0)
+    assert [s.skill for s in stats.top] == ["SQL", "AI"]
+    assert stats.top[1].employers == 1

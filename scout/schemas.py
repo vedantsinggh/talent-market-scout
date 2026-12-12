@@ -135,6 +135,7 @@ class CompensationStats(BaseModel):
 class SkillCount(BaseModel):
     skill: str
     postings: int
+    employers: int  # distinct employers; guards against one employer's boilerplate
     share: float
     evidence_posting_ids: list[str]
 
