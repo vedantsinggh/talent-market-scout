@@ -1,0 +1,226 @@
+"""Graph integration tests: real LangGraph runtime, fake LLM, synthetic job data."""
+
+from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.store.memory import InMemoryStore
+from langgraph.types import Command
+
+from scout import config
+from scout.adzuna import AdzunaError
+from scout.graph import build_graph
+from scout.guard import untraced_numbers
+from scout.llm import StructuredOutputError
+from scout.nodes.brief import build_facts
+from scout.nodes.deps import Deps
+from scout.schemas import BriefNarrative, ClarificationQuestion
+from scout.tools import make_search_tool
+from tests.fakes import (
+    NOW,
+    FakeJobsClient,
+    FakeLLM,
+    assessment,
+    default_responses,
+    search_turn,
+    synthetic_postings,
+)
+
+
+def make_graph(llm, jobs, store=None):
+    return build_graph(Deps(llm=llm, search_tool=make_search_tool(jobs), now=lambda: NOW), store=store)
+
+
+def run(graph, request, thread="t1", user="u1", approve=False):
+    config_ = {"configurable": {"thread_id": thread}}
+    result = graph.invoke({"raw_request": request, "user_id": user, "require_plan_approval": approve}, config_)
+    return result, config_
+
+
+def visited(graph, config_):
+    """Node names in execution order: each checkpoint records which nodes run next."""
+    history = list(graph.get_state_history(config_))[::-1]
+    return [name for snap in history for name in snap.next]
+
+
+QUESTIONS = [ClarificationQuestion(topic="role", question="Which kind of engineer?", options=["Software", "Civil"]),
+             ClarificationQuestion(topic="location", question="All of Texas or one city?", options=["Austin", "All"])]
+
+
+# --- Decision 1: clarify or skip ------------------------------------------------
+
+def test_clear_request_skips_clarification_and_produces_brief():
+    llm = FakeLLM(default_responses(), tool_turns=[search_turn(pages=(1, 2))])
+    jobs = FakeJobsClient(synthetic_postings(80), count=209)
+    result, cfg = run(make_graph(llm, jobs), "Data Analyst, Bangalore")
+
+    assert "__interrupt__" not in result
+    assert result["clarifications"] == [] if "clarifications" in result else True
+    brief = result["brief"]
+    assert brief.run_notes.postings_analysed == 80 and brief.run_notes.matched_total == 209
+    assert brief.hiring_outlook.label in {"Favourable", "Competitive", "Hard to fill"}
+    assert all(i.confidence in {"High", "Medium", "Low"} for i in brief.insights)
+    assert "## Insights" in result["brief_markdown"]
+
+
+def test_ambiguous_request_pauses_and_resumes_on_same_thread():
+    llm = FakeLLM(default_responses(RequestAssessment=[
+        assessment(role="Engineer", location="Texas", country="us", clear=False, questions=QUESTIONS),
+        assessment(role="Software Engineer", location="Austin", country="us"),
+    ], SearchPlan=[__import__("tests.fakes", fromlist=["plan"]).plan("Software Engineer", "Austin", "us")]),
+        tool_turns=[search_turn("Software Engineer", "Austin", "us")])
+    jobs = FakeJobsClient(synthetic_postings(45, title="Software Engineer", location="Austin, Texas"), count=400)
+    graph = make_graph(llm, jobs)
+
+    result, cfg = run(graph, "Engineer, Texas")
+    payload = result["__interrupt__"][0].value
+    assert payload["type"] == "clarification" and len(payload["questions"]) == 2
+    assert graph.get_state(cfg).next == ("ask_clarification",)
+    assert jobs.calls == []  # no API call before the user answers
+
+    result = graph.invoke(Command(resume=["Software", "Austin"]), cfg)
+    assert "brief" in result
+    qa = result["brief"].run_notes.questions_and_answers
+    assert [(q.question, q.answer) for q in qa] == [("Which kind of engineer?", "Software"),
+                                                   ("All of Texas or one city?", "Austin")]
+    # assess ran twice (before and after answers); the question LLM call was not repeated on resume
+    assert llm.calls["RequestAssessment"] == 2
+    assert visited(graph, cfg).count("ask_clarification") == 1
+
+
+def test_resume_with_other_thread_id_does_not_continue_paused_run():
+    llm = FakeLLM(default_responses(RequestAssessment=[
+        assessment(clear=False, questions=QUESTIONS[:1])]))
+    graph = make_graph(llm, FakeJobsClient())
+    run(graph, "Engineer, Texas", thread="paused")
+    assert graph.get_state({"configurable": {"thread_id": "other"}}).values == {}
+    assert graph.get_state({"configurable": {"thread_id": "paused"}}).next == ("ask_clarification",)
+
+
+def test_vague_answers_stop_after_max_rounds():
+    unclear = assessment(role="Engineer", location="Texas", country="us", clear=False, questions=QUESTIONS[:1])
+    final = assessment(role="Software Engineer", location="Texas", country="us")
+    llm = FakeLLM(default_responses(RequestAssessment=[unclear, unclear, final]),
+                  tool_turns=[search_turn("Software Engineer", "Texas", "us")])
+    jobs = FakeJobsClient(synthetic_postings(40, title="Software Engineer"), count=300)
+    graph = make_graph(llm, jobs)
+    _, cfg = run(graph, "Engineer, Texas")
+    graph.invoke(Command(resume="not sure"), cfg)
+    result = graph.invoke(Command(resume=""), cfg)
+    assert "brief" in result
+    assert result["clarification_rounds"] == config.MAX_CLARIFICATION_ROUNDS
+    assert result["brief"].run_notes.questions_and_answers[-1].answer == "(no answer)"
+
+
+# --- Second pause: plan review --------------------------------------------------
+
+def test_plan_review_pause_applies_user_edit():
+    llm = FakeLLM(default_responses(), tool_turns=lambda msgs: AIMessage(content="ok"))
+    graph = make_graph(llm, FakeJobsClient())
+    result, cfg = run(graph, "Data Analyst, Bangalore", approve=True)
+    assert result["__interrupt__"][0].value["type"] == "plan_review"
+    graph.invoke(Command(resume={"action": "edit", "plan": {"max_days_old": 14}}), cfg)
+    state = graph.get_state(cfg).values
+    assert state["search_plan"].max_days_old <= 90  # edited then possibly broadened
+    assert state["plan_feedback"] == "User edited: max_days_old."
+
+
+# --- Tool calling ---------------------------------------------------------------
+
+def test_postings_arrive_through_model_tool_calls():
+    llm = FakeLLM(default_responses(), tool_turns=[search_turn(pages=(1,))])
+    jobs = FakeJobsClient(synthetic_postings(40), count=40)
+    result, _ = run(make_graph(llm, jobs), "Data Analyst, Bangalore")
+    ai = [m for m in result["messages"] if isinstance(m, AIMessage) and m.tool_calls]
+    tools = [m for m in result["messages"] if isinstance(m, ToolMessage)]
+    assert ai and tools and tools[0].tool_call_id == ai[0].tool_calls[0]["id"]
+    assert jobs.calls[0]["keywords"] == "Data Analyst"  # args chosen by the model
+
+
+def test_tool_calls_trimmed_to_budget():
+    turn = search_turn(pages=tuple(range(1, 8)))  # model asks for 7 pages
+    llm = FakeLLM(default_responses(), tool_turns=[turn])
+    jobs = FakeJobsClient(synthetic_postings(60), count=60)
+    result, _ = run(make_graph(llm, jobs), "Data Analyst, Bangalore")
+    assert len(jobs.calls) <= config.MAX_SEARCH_CALLS_PER_RUN
+    assert any("allowed by budget" in a for a in result["brief"].run_notes.assumptions)
+
+
+# --- Decision 2: enough postings or broaden ---------------------------------------
+
+def test_too_few_postings_broadens_twice_then_reports_insufficient_evidence():
+    llm = FakeLLM(default_responses(), tool_turns=lambda msgs: (
+        search_turn() if not isinstance(msgs[-1], ToolMessage) else AIMessage(content="done")))
+    jobs = FakeJobsClient(synthetic_postings(5), count=5)
+    result, cfg = run(make_graph(llm, jobs), "Data Analyst, Bangalore")
+    notes = result["brief"].run_notes
+    assert notes.broaden_attempts == 2 and notes.insufficient_evidence
+    assert result["brief"].insights[0].id == "coverage" and result["brief"].insights[0].confidence == "Low"
+    assert result["search_plan"].location == ""  # second broaden widened to the whole country
+
+
+def test_api_down_still_returns_honest_brief():
+    llm = FakeLLM(default_responses(), tool_turns=lambda msgs: (
+        search_turn() if not isinstance(msgs[-1], ToolMessage) else AIMessage(content="stop")))
+    jobs = FakeJobsClient(error=AdzunaError("Adzuna unavailable after 3 attempts (HTTP 503)"))
+    result, _ = run(make_graph(llm, jobs), "Data Analyst, Bangalore")
+    brief = result["brief"]
+    assert brief.run_notes.postings_analysed == 0
+    assert brief.run_notes.errors and "503" in brief.run_notes.errors[0]
+    assert brief.recommendations.salary_band is None
+
+
+# --- Batching with Send -------------------------------------------------------
+
+def test_more_than_200_postings_are_split_into_parallel_batches(monkeypatch):
+    monkeypatch.setattr(config, "MAX_SEARCH_CALLS_PER_ATTEMPT", 6)  # default budget caps one attempt at 200
+    llm = FakeLLM(default_responses(), tool_turns=[search_turn(pages=(1, 2, 3, 4)),
+                                                    search_turn("Data Analyst", pages=(5, 6))])
+    jobs = FakeJobsClient(synthetic_postings(260), count=1500)
+    result, _ = run(make_graph(llm, jobs), "Data Analyst, Bangalore")
+    analysed = result["brief"].run_notes.postings_analysed
+    assert analysed > 200
+    expected_batches = -(-analysed // config.SKILL_BATCH_SIZE)
+    assert llm.calls["BatchSkills"] == expected_batches
+    assert len({e.posting_id for e in result["skill_extractions"]}) == analysed
+
+
+# --- Output integrity -------------------------------------------------------------
+
+def test_invented_number_in_prose_is_replaced_by_template():
+    lying = BriefNarrative(summary="There are 9999 openings.", recommended_title="Data Analyst",
+                           outlook_reason="Demand grew 50%.")
+    llm = FakeLLM(default_responses(BriefNarrative=[lying, lying]), tool_turns=[search_turn()])
+    result, _ = run(make_graph(llm, FakeJobsClient(synthetic_postings(40), count=40)), "Data Analyst, Bangalore")
+    brief = result["brief"]
+    assert "9999" not in brief.summary
+    facts = build_facts(result, result["stats"])
+    assert untraced_numbers(brief.summary, facts) == []
+    assert llm.calls["BriefNarrative"] == 2
+
+
+def test_structured_output_failure_falls_back_without_crashing():
+    llm = FakeLLM(default_responses(
+        BatchSkills=[StructuredOutputError("bad json")],
+        BriefNarrative=[StructuredOutputError("bad json")]), tool_turns=[search_turn()])
+    result, _ = run(make_graph(llm, FakeJobsClient(synthetic_postings(40), count=40)), "Data Analyst, Bangalore")
+    brief = result["brief"]
+    assert brief.summary and brief.recommendations.top_skills  # dictionary fallback found SQL etc.
+    assert any("dictionary matching" in a for a in brief.run_notes.assumptions)
+
+
+def test_skills_hallucinated_by_model_are_not_counted():
+    llm = FakeLLM(default_responses(), tool_turns=[search_turn()])
+    result, _ = run(make_graph(llm, FakeJobsClient(synthetic_postings(40), count=40)), "Data Analyst, Bangalore")
+    skills = [s.skill for s in result["stats"].skills.top]
+    assert "Kubernetes" not in skills and "PostgreSQL" in skills
+
+
+# --- Long-term memory --------------------------------------------------------------
+
+def test_currency_preference_remembered_across_threads():
+    store = InMemoryStore()
+    first = FakeLLM(default_responses(RequestAssessment=[assessment(currency="USD")]), tool_turns=[search_turn()])
+    run(make_graph(first, FakeJobsClient(synthetic_postings(40)), store=store), "Data Analyst, Bangalore in USD",
+        thread="run1")
+    second = FakeLLM(default_responses(), tool_turns=[search_turn()])
+    result, _ = run(make_graph(second, FakeJobsClient(synthetic_postings(40)), store=store),
+                    "Data Analyst, Bangalore", thread="run2")
+    assert result["request"].currency == "USD" and result["currency_source"] == "memory"
