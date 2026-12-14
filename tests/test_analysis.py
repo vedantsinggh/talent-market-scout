@@ -4,7 +4,7 @@ from scout import analysis, config
 from scout.guard import untraced_numbers
 from scout.normalize import dedupe, is_relevant, normalize_posting
 from scout.schemas import PostingSkills
-from scout.skills import canonicalize, dictionary_skills, is_grounded
+from scout.skills import canonicalize, check_skill, dictionary_skills, is_grounded
 from tests.fakes import NOW, synthetic_raw_posting
 
 
@@ -207,3 +207,19 @@ def test_skills_ranked_by_employer_spread_not_one_employers_boilerplate():
     stats = analysis.compute_skills(boiler + spread, ex, fallback_batches=0)
     assert [s.skill for s in stats.top] == ["SQL", "AI"]
     assert stats.top[1].employers == 1
+
+
+def test_grounding_folds_unicode_hyphens():
+    # Real Adzuna title: 'Full\u2011Stack Software Developer' with a non-breaking hyphen
+    assert is_grounded("Full-Stack", "Full\u2011Stack Software Developer")
+    assert is_grounded("Full\u2011Stack", "Full-Stack engineer")
+
+
+def test_skill_that_is_the_employers_name_is_dropped():
+    assert check_skill("dbt", "Staff Software Engineer", "dbt Labs builds dbt.", "dbt Labs") == ("employer_name", "dbt")
+    assert check_skill("dbt", "Analytics Engineer", "Models in dbt.", "Acme") == ("kept", "dbt")
+    p = posting(1, company="dbt Labs", description="dbt Labs and Fivetran. Python required.")
+    stats = analysis.compute_skills([p], [PostingSkills(posting_id=p.id, skills=["dbt", "Python"], is_relevant=True)],
+                                    fallback_batches=0)
+    assert [s.skill for s in stats.top] == ["Python"]
+    assert stats.employer_name_dropped == 1

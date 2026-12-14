@@ -147,6 +147,7 @@ class SkillStats(BaseModel):
     top: list[SkillCount]
     postings_with_skills: int
     ungrounded_dropped: int  # LLM skills not found in the posting text
+    employer_name_dropped: int = 0  # skills that were the employer's own name ("dbt" at "dbt Labs")
     fallback_batches: int  # batches handled by dictionary matching after LLM failure
     llm_marked_irrelevant: int
 

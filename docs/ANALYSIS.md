@@ -43,7 +43,11 @@ Live calls on 2026-12-12 showed:
 1. The LLM proposes skill strings per posting, in batches of 40 run in parallel via `Send`. A failed batch falls back to dictionary matching over the alias table, skipping short ambiguous aliases such as "R" and "Go".
 2. **Grounding:** a proposed skill is kept only if its wording, or an alias of its canonical form, appears as a whole phrase in that posting's title or snippet. The number dropped is reported.
 3. **Canonicalisation:** exact alias match first ("postgres" becomes PostgreSQL). Otherwise, the longest known alias contained in the phrase ("SQL queries" becomes SQL, "Power BI Development" becomes Power BI). Unknown skills are counted case-insensitively.
-4. Each canonical skill counts once per posting.
+4. **Employer name:** a grounded skill that is the employer's own name ("dbt" at "dbt Labs") is dropped and counted. The skill eval found this error.
+5. Each canonical skill counts once per posting.
+6. **Recommendation floor:** the brief's "lead the job description with" list takes only skills named by at least 3 distinct employers. Three is the smallest count that isn't one employer's template plus one coincidence. A thinner list is stated, not padded.
+
+Extraction quality is measured in `eval/` (see the README section "Skill extraction eval").
 5. **Ranking:** distinct employers first, then postings. One employer posting 12 ads with "the Search AI company" in its boilerplate otherwise put "AI" first for Austin software engineers.
 
 ## Work mode

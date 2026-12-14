@@ -91,7 +91,7 @@ def write_brief(state: ScoutState, deps: Deps) -> dict:
         recommendations=MarketRecommendation(
             job_title=title,
             salary_band=stats.salary_band,
-            top_skills=[s.skill for s in stats.skills.top[:TOP_SKILLS_IN_RECOMMENDATION]],
+            top_skills=[s.skill for s in _recommendable_skills(stats)],
             notes=_recommendation_notes(stats),
         ),
         hiring_outlook=HiringOutlook(label=stats.outlook_label, reason=reason,
@@ -108,6 +108,12 @@ def _template_summary(stats: MarketStats) -> str:
     return " ".join(p for p in parts if p)
 
 
+def _recommendable_skills(stats: MarketStats) -> list:
+    """Top skills named by enough distinct employers to lead a job description with."""
+    eligible = [s for s in stats.skills.top if s.employers >= config.RECOMMEND_SKILL_MIN_EMPLOYERS]
+    return eligible[:TOP_SKILLS_IN_RECOMMENDATION]
+
+
 def _recommendation_notes(stats: MarketStats) -> list[str]:
     notes = []
     comp = stats.compensation
@@ -115,7 +121,17 @@ def _recommendation_notes(stats: MarketStats) -> list[str]:
         notes.append(f"No salary band: only {comp.advertised_count} postings advertise pay.")
     elif comp.advertised_count < 30:
         notes.append(f"Salary band rests on {comp.advertised_count} advertised salaries; validate before quoting.")
-    notes.append("Skill shares come from 500-character ad snippets and understate how often skills are required.")
+    floor = config.RECOMMEND_SKILL_MIN_EMPLOYERS
+    recommended = _recommendable_skills(stats)
+    if not recommended:
+        notes.append(f"No skill recommendation: no skill is named by {floor} or more employers.")
+    elif len(recommended) < TOP_SKILLS_IN_RECOMMENDATION:
+        notes.append(f"Only {len(recommended)} skills are named by {floor} or more employers; "
+                     f"skills from fewer employers are left out of the recommendation.")
+    analysed = stats.demand.analysed
+    if analysed:
+        notes.append(f"{stats.skills.postings_with_skills} of {analysed} postings name any skill in their "
+                     f"500-character Adzuna snippet; skill shares are lower bounds.")
     return notes
 
 

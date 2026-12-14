@@ -32,6 +32,10 @@ python -m pytest -q
 
 # Regenerate docs/graph.png from the compiled graph (local Graphviz, no API calls)
 python scripts/export_graph.py
+
+# Score skill extraction against 30 labelled postings (offline, from saved predictions)
+python -m scripts.eval_skills
+python -m scripts.eval_skills --predict   # one live LLM call, refreshes eval/skills_predictions.json
 ```
 
 - **Persistence:** set `SCOUT_DB_PATH=.cache/scout.sqlite` to keep paused runs and remembered preferences in SQLite across restarts. Leave it empty to keep everything in memory.
@@ -167,7 +171,8 @@ Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS
 - **Duplicates** are keyed on title + employer + description fingerprint, not location: live data showed the same ad copied across three cities under different ids.
 - **Remote share** counts postings whose title or snippet mentions remote, hybrid or work from home. It is a lower bound because snippets are cut at 500 characters. When the search itself required "remote", the brief says the share describes that filtered search, not the market.
 - **LLM usage:** every LLM call is recorded with its purpose, model, attempt, fallback flag, latency and tokens from `usage_metadata`. The run notes report totals and calls per model. Token totals are null, not 0, when the provider reports no usage.
-- **Skills** proposed by the LLM are kept only if their wording appears in that posting's text. Aliases are merged (Postgres = PostgreSQL), each skill counts once per posting, and skills are ranked by number of distinct employers so one employer's boilerplate can't top the list.
+- **Skills** proposed by the LLM are kept only if their wording appears in that posting's text and is not the employer's own name ("dbt" at "dbt Labs"). Aliases are merged (Postgres = PostgreSQL), each skill counts once per posting, and skills are ranked by number of distinct employers so one employer's boilerplate can't top the list.
+- **Skill recommendation:** "Lead the job description with" lists only skills named by at least 3 distinct employers (`RECOMMEND_SKILL_MIN_EMPLOYERS`). The brief says how many skills qualified and how many postings name any skill at all.
 
 ## Robustness
 
@@ -182,12 +187,33 @@ Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS
 | Malformed LLM output | Validation error sent back once, then fallback model, then rule-based or dictionary fallback | `tests/test_llm.py`, `test_structured_output_failure_falls_back_without_crashing` |
 | LLM invents a number | Retry, then template | `test_invented_number_in_prose_is_replaced_by_template` |
 | LLM invents a skill | Dropped by the grounding check | `test_skills_hallucinated_by_model_are_not_counted` |
+| LLM returns the employer's name as a skill | Dropped and counted | `test_skill_that_is_the_employers_name_is_dropped` |
+| Unicode hyphens in ad text ("Full‑Stack") | Folded before matching | `test_grounding_folds_unicode_hyphens` |
+| Skill named by only one or two employers | Left out of the JD recommendation, with a note | `test_recommendation_leaves_out_skills_from_too_few_employers` |
 | Hourly, monthly or missing pay | Annualised with a logged assumption, or excluded | `tests/test_analysis.py` |
 | Model asks for too many searches | Trimmed to budget, noted in run notes | `test_tool_calls_trimmed_to_budget` |
 | Unsupported country | Tool refuses without an HTTP call; brief explains | `test_tool_reports_unsupported_country_without_calling_api` |
 | Hourly, monthly, annual, predicted and missing pay in one run | Annualised, predicted excluded, numbers pass the guard | `test_mixed_salary_periods_annualise_exclude_predicted_and_pass_the_guard` |
 | Adzuna budget short | Plan review warns and offers cached data only | `test_plan_review_flags_short_budget_and_records_cache_only_choice`, `test_ui_shows_budget_and_offers_cache_only_when_short` |
 | Process restart mid-run | Paused run resumes from SQLite | `test_paused_run_resumes_after_graph_is_rebuilt_on_same_file`, `test_thread_flag_resumes_paused_run_after_restart` |
+
+## Skill extraction eval
+
+The skills dimension is the one an LLM decides, so it is the one measured. [`eval/skills_gold.json`](eval/skills_gold.json) holds 30 cached Adzuna postings (15 Data Analyst in Bangalore, 15 Software Engineer in Austin, sampled with a fixed seed) with gold skills labelled under rules written in the file. [`scripts/eval_skills.py`](scripts/eval_skills.py) runs the production extraction node once over them and scores micro precision and recall on canonical skill names. The script uses the same `check_skill` function as the brief, so it scores what the brief counts.
+
+| Run (`gemini-3.5-flash-lite`, one run each) | Precision | Recall |
+|---|---|---|
+| Before: original prompt, grounding only | 0.67 | 0.33 |
+| After: employer-name filter, prompt changes, Unicode hyphen fix | 0.87 | 0.41 |
+| Dictionary fallback (no LLM) | 0.77 | 0.27 |
+
+What the eval found, and the fix for each:
+- **Employer names and products counted as skills:** "dbt" from "dbt Labs", "AI software" from a company description. Fixed with the employer-name filter and a prompt rule excluding what the employer builds or sells.
+- **Skills in titles and domain methods missed:** "Full Stack", "Ind AS 109". Fixed with a prompt rule. The prompt's examples deliberately differ from the eval set's wording.
+- **A grounding bug:** the title "Full‑Stack" uses a Unicode non-breaking hyphen, so a correct skill was dropped. `mentions()` now folds Unicode hyphens.
+- **15 of 30 snippets name no skill at all.** This is the main reason recall is low. It is a data limit, not a model limit, and the brief now reports it.
+
+Caveats: 30 postings is a small set, the labels are one person's judgement, and the prompt was revised after seeing errors on this set, so the "after" figure is optimistic. LLM output varies between runs.
 
 ## Samples
 
@@ -198,7 +224,7 @@ Method details and threshold reasoning are in [`docs/ANALYSIS.md`](docs/ANALYSIS
 
 ## Known limitations
 
-- **Snippets, not full ads.** Adzuna returns the first 500 characters of each description, often company boilerplate. Skill shares are lower bounds, and required and preferred skills cannot be told apart. Skill insights are capped at Medium confidence.
+- **Snippets, not full ads.** Adzuna returns the first 500 characters of each description, often company boilerplate. In the eval set, 15 of 30 snippets name no skill at all. Skill shares are lower bounds, and required and preferred skills cannot be told apart. Skill insights are capped at Medium confidence.
 - **Sparse pay data in some markets.** In the Bangalore sample about 10% of postings advertise pay. The brief says so instead of using Adzuna's estimated salaries.
 - **Pay period is inferred.** Adzuna has no period field. Values below per-currency ceilings are read as hourly or monthly. This is a heuristic and is logged when used.
 - **The outlook is demand-side only.** The job board shows employer demand, not candidate supply. "Hard to fill" is a proxy (high volume plus reposts or seniority), and outlook confidence is never High.
@@ -230,14 +256,15 @@ scout/
   adzuna.py        HTTP client: retries, cache, call cap
   tools.py         search_jobs @tool
   normalize.py     raw -> JobPosting, relevance, dedupe
-  skills.py        alias map, grounding, fallback extractor
+  skills.py        alias map, grounding, employer-name check, fallback extractor
   analysis.py      all statistics, confidence, outlook
   guard.py         number guard
   llm.py           structured output with retry and fallback model
   prompts.py, config.py, render.py, cli.py
 app.py             Streamlit UI
-scripts/           run_samples.py, export_graph.py
-tests/             74 offline tests (fake LLM, synthetic postings, mocked HTTP)
+scripts/           run_samples.py, export_graph.py, eval_skills.py
+tests/             79 offline tests (fake LLM, synthetic postings, mocked HTTP)
+eval/              labelled skill set and saved predictions
 samples/           two live runs
 docs/              ANALYSIS.md, WRITEUP.md, graph.png
 ```

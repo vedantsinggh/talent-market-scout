@@ -1,0 +1,435 @@
+{
+  "source": "Adzuna API search results (title + 500-character snippet), cached 2026-12-12 during the sample runs. Data: The Adzuna API (https://developer.adzuna.com).",
+  "sampling": "15 'Data Analyst' (Bangalore, in) and 15 'Software Engineer/Developer' (Austin, us) postings drawn with random.seed(7) from the de-duplicated cache.",
+  "labelling_rules": [
+    "Label a skill only if the title or snippet states it as something the candidate will use or must have.",
+    "Do not label the employer's own products or marketing (e.g. 'AI-driven threat detection platform').",
+    "Do not label duties written as verbs, industries, soft skills or years of experience.",
+    "Each gold skill lists the surface forms that count as a match; matching uses scout.skills.canonicalize, case-insensitive.",
+    "An empty list means the snippet names no skill under these rules (usually because it is company boilerplate)."
+  ],
+  "postings": [
+    {
+      "id": "5986177203",
+      "title": "(Senior) Data Analyst",
+      "company": "Euromonitor",
+      "description": "About Euromonitor Euromonitor International leads the world in data analytics and research into markets, industries, economies and consumers. We provide truly global insight and data on thousands of products and services; we are the first destination for organisations seeking growth. With our guidance, our clients can make bold, strategic decisions with confidence. Overview of the role The Analytics team is currently looking for a data analyst and programmer to work on improving Analytics proce…",
+      "gold": []
+    },
+    {
+      "id": "5972370915",
+      "title": "Data Analyst",
+      "company": "Gururo",
+      "description": "Job Responsibilities: Determining organizational goals. Mining data from different sources. Managing master data by creating, updating, cleaning, and trimming data. Grant technical expertise on cleaning, trimming, and storage of data. Analyze and interpret results. Identify trends, correlations, and patterns in complicated data. Present findings and concise data reports which include management of data sources, security, and metadata. Design relational databases and data systems. Work with high…",
+      "gold": [
+        [
+          "Data Mining",
+          "Mining data"
+        ],
+        [
+          "Data Cleaning",
+          "cleaning data"
+        ],
+        [
+          "Master Data Management",
+          "master data"
+        ],
+        [
+          "Relational Databases",
+          "relational database design",
+          "Design relational databases"
+        ]
+      ]
+    },
+    {
+      "id": "5987462482",
+      "title": "Senior Data Analyst",
+      "company": "Target",
+      "description": "About us Target is an iconic brand, a Fortune 50 company and one of America's leading retailers. Fueling the continued success of one of the world's most beloved and recognized brands is a distinctly capable, creative, and innovative Marketing organization. Target Marketing is known for inspiring and surprising guests, and for connecting them to the products and experiences they expect and deserve. We bring together deep guest understanding, brand stewardship, and data-led decision-making to de…",
+      "gold": []
+    },
+    {
+      "id": "5987239980",
+      "title": "Data Analyst",
+      "company": "ascendion",
+      "description": "About Ascendion Ascendion is a leader in AI-Native platform driven software engineering company that underwrites outcomes, helping businesses innovate faster, smarter, and with greater impact. We partner with Global 2000 clients across North America, UK, Europe, and APAC to solve complex challenges in data, experience design, software product engineering, and workforce transformation. Powered by expert engineers, thousands of AI agents, and our Engineering to the Power of AI™ (EngineeringAI) me…",
+      "gold": []
+    },
+    {
+      "id": "5982300432",
+      "title": "Data Analyst",
+      "company": "IBM",
+      "description": "Introduction Retail Media Data Operations Analyst: The Retail Media Data Operations Analyst is responsible for transforming fragmented reporting from retail media networks, third-party media partners, retailers, and measurement providers into standardized, validated, analysis-ready datasets. This role serves as the operational bridge between media activation, partner reporting, Business Intelligence, and client analytics. The analyst will manage the data preparation lifecycle from reporting int…",
+      "gold": []
+    },
+    {
+      "id": "5993508417",
+      "title": "Data Analyst-IDI-CSR COE",
+      "company": "Sattva Consulting",
+      "description": "Position: Data Analyst - IDI Location: Bengaluru About Sattva We Partner to deliver social impact at scale Sattva Consulting is a global impact consulting firm from India. Since 2009 we have been engaging with communities, business and government to achieve societal impact at scale. We believe that Civil society, Business and Government all have a critical role to play in building an equitable and sustainable world, and we actively partner with all stakeholders to enable impact through our advi…",
+      "gold": []
+    },
+    {
+      "id": "5983734064",
+      "title": "Data Analyst",
+      "company": "Smiths Detection",
+      "description": "Job Description Duties: Power BI Development Develop interactive, user-friendly dashboards and reports in Power BI Build effective data models using DAX and Power Query Maintain version control and documentation of dashboards Maintain / Troubleshoot existing Power BI reports/dashboards and making necessary arrangements for data refresh as per required frequencies. SQL & Data Handling Write and optimize SQL queries for data extraction, transformation, and validation Perform data validation and q…",
+      "gold": [
+        [
+          "Power BI"
+        ],
+        [
+          "DAX"
+        ],
+        [
+          "Power Query"
+        ],
+        [
+          "SQL"
+        ],
+        [
+          "Data Modeling",
+          "Data Models",
+          "data modelling"
+        ],
+        [
+          "Data Visualization",
+          "dashboards",
+          "Dashboard Development"
+        ],
+        [
+          "Version Control"
+        ],
+        [
+          "Data Validation"
+        ]
+      ]
+    },
+    {
+      "id": "5973111570",
+      "title": "AI Data Analyst",
+      "company": "Rockwell Automation",
+      "description": "Rockwell Automation is a global technology leader focused on helping the world’s manufacturers be more productive, sustainable, and agile. With more than 28,000 employees who make the world better every day, we know we have something special. Behind our customers - amazing companies that help feed the world, provide life-saving medicine on a global scale, and focus on clean water and green mobility - our people are energized problem solvers that take pride in how the work we do changes the worl…",
+      "gold": [
+        [
+          "AI",
+          "Artificial Intelligence"
+        ]
+      ]
+    },
+    {
+      "id": "5996926719",
+      "title": "Lead, Digital Governance and IT Data Analyst",
+      "company": "Schneider Electric",
+      "description": "Senior Analyst, IT Portfolio Management & Governance Function: IT Portfolio Management Office (PMO) Level: Senior Analyst Focus: Portfolio Governance, Process Compliance, Reporting & Analytics About the Role We are seeking an experienced and proactive Senior Analyst, IT Portfolio Management & Governance to support the effective oversight, governance and performance management of our enterprise IT portfolio. The role will ensure portfolio processes are consistently followed, maintain accurate po…",
+      "gold": []
+    },
+    {
+      "id": "5975254354",
+      "title": "Blockchain Reference Data Analyst",
+      "company": "Lukka",
+      "description": "Why This Role? At Lukka, accurate and comprehensive data is fundamental to making the digital asset ecosystem more transparent, reliable and accountable. As a Blockchain Reference Data Analyst, you will help build and maintain the structured reference data that enables Lukka's products to identify, classify, connect and interpret blockchain networks, digital assets, tokens, protocols and entities. You will combine blockchain research, data analysis, Data Science and automation to transform info…",
+      "gold": [
+        [
+          "Blockchain",
+          "Blockchain Research"
+        ],
+        [
+          "Data Analysis"
+        ],
+        [
+          "Data Science"
+        ],
+        [
+          "Automation"
+        ]
+      ]
+    },
+    {
+      "id": "5987233012",
+      "title": "Sr. Data Analyst",
+      "company": "Time Hack Consulting",
+      "description": "Key responsibilities • Own the Expected Credit Loss (ECL) computation and reporting process under Ind AS 109 including staging, PD, LGD and EAD inputs, and monthly / quarterly provisioning numbers. • Prepare ECL and portfolio reports for Finance, Risk, Auditors and Management; support statutory audits and regulatory reviews with clear documentation. • Track portfolio health across products – vintage curves, roll rates, delinquency buckets, collections efficiency and early warning signals. • Bui…",
+      "gold": [
+        [
+          "ECL",
+          "Expected Credit Loss",
+          "Expected Credit Loss (ECL)"
+        ],
+        [
+          "Ind AS 109"
+        ],
+        [
+          "PD",
+          "Probability of Default"
+        ],
+        [
+          "LGD",
+          "Loss Given Default"
+        ],
+        [
+          "EAD",
+          "Exposure at Default"
+        ],
+        [
+          "Vintage Analysis",
+          "Vintage Curves"
+        ],
+        [
+          "Roll Rates",
+          "Roll Rate Analysis"
+        ]
+      ]
+    },
+    {
+      "id": "5963463980",
+      "title": "Data Analyst -Technical Lead",
+      "company": "RGBSI",
+      "description": "RGBSI, a multinational corporation with its headquarters in Bangalore, India, has a global presence with branches in the USA, Canada, and Germany. We provide comprehensive services in various industries, including Engineering, Quality, Workforce Management, Compliance, and Software, collaborating with esteemed companies worldwide. We offer attractive and competitive compensation and benefits packages, including health insurance, paid time off, holidays, and more. If you take pride in your work …",
+      "gold": []
+    },
+    {
+      "id": "5988869388",
+      "title": "BI/Data Analyst - Power Platform",
+      "company": "Eurofins GSC IT DC",
+      "description": "Job Description Data, Analytics, AI & Digital Solutions Specialist Experience: 7–10 Years Core Expertise: Data Analytics, Business Intelligence, AI, Application Development and Intelligent Automation Role Overview We are looking for a technology-driven professional with strong expertise in Data Analytics, Artificial Intelligence and Digital Solutions to support business functions and leadership in developing data-driven solutions, intelligent applications and actionable business insights. The i…",
+      "gold": [
+        [
+          "Data Analytics"
+        ],
+        [
+          "Business Intelligence",
+          "BI"
+        ],
+        [
+          "AI",
+          "Artificial Intelligence"
+        ],
+        [
+          "Application Development"
+        ],
+        [
+          "Intelligent Automation"
+        ],
+        [
+          "Power Platform",
+          "Microsoft Power Platform"
+        ]
+      ]
+    },
+    {
+      "id": "5967974292",
+      "title": "Business Analyst Data Analyst JobID JC0015828",
+      "company": "WLEN WorldJobs LLP",
+      "description": "Job location : Bangalore Job Type: Full-Time Job Description: We are looking for a Technical Business Analyst with experience in Azure cloud technologies. In this role, you will play a pivotal role in shaping our digital transformation initiatives, ensuring that our operations leverage the full potential of Azure cloud services. You will collaborate with various stakeholders to analyze, define, and execute strategic projects aimed at enhancing our services and achieving operational excellence. …",
+      "gold": [
+        [
+          "Azure",
+          "Azure cloud",
+          "Azure cloud technologies",
+          "Azure cloud services"
+        ]
+      ]
+    },
+    {
+      "id": "5979238099",
+      "title": "Data Analyst",
+      "company": "Zimmer Biomet",
+      "description": "At Zimmer Biomet, we believe in pushing the boundaries of innovation and driving our mission forward. As a global medical technology leader for nearly 100 years, a patient's mobility is enhanced by a Zimmer Biomet product or technology every 8 seconds. As a Zimmer Biomet team member, you will share in our commitment to providing mobility and renewed life to people around the world. To support our talent team, we focus on development opportunities, robust employee resource groups (ERGs), a flexi…",
+      "gold": []
+    },
+    {
+      "id": "5970066571",
+      "title": "Full-Stack Software Engineer",
+      "company": "TerraFirma",
+      "description": "Founded by former SpaceX engineers, TerraFirma is an Austin-based robotic construction company with crews on three continents. Our AI software turns site drawings into 3D models and simulates earthwork before crews break ground. We retrofit excavators, bulldozers, loaders, rollers, and other heavy machinery so one operator can supervise several machines remotely. Our goal is to make critical infrastructure faster, cheaper, and safer to build on Earth and eventually on the Moon and Mars. In Dece…",
+      "gold": [
+        [
+          "Full Stack",
+          "Full-Stack",
+          "Full Stack Development",
+          "Full-Stack Development"
+        ]
+      ]
+    },
+    {
+      "id": "5998967840",
+      "title": "Senior Software Engineer",
+      "company": "Ivanti",
+      "description": "Join our Network Security Group (NSG) and help build innovative networking and security solutions that enable organisations to securely connect and protect their environments. Why We Need You! We are seeking a highly skilled C++ Software Engineer with a strong background in networking and security, particularly in VPN technology. As a Software Engineer on our server-side development team, you will be responsible for the secure design, development, and maintenance of our software solutions. This…",
+      "gold": [
+        [
+          "C++"
+        ],
+        [
+          "Networking"
+        ],
+        [
+          "Network Security",
+          "Security"
+        ],
+        [
+          "VPN",
+          "VPN technology"
+        ]
+      ]
+    },
+    {
+      "id": "5988225894",
+      "title": "Senior Software Engineer, Orchestration",
+      "company": "dbt Labs",
+      "description": "Fivetran and dbt Labs are bringing together two industry-leading companies with a shared mission: helping organizations unlock the full value of their data. Together, were delivering the data infrastructure layer that helps organizations move, transform, and trust their data — from the moment data moves, through every transformation, to the context teams and AI systems rely on. Fivetran helps organizations automate data movement across the systems, clouds, engines, and tools they rely on. dbt L…",
+      "gold": [
+        [
+          "Orchestration",
+          "Data Orchestration",
+          "Workflow Orchestration"
+        ]
+      ]
+    },
+    {
+      "id": "5971788515",
+      "title": "Sr Software Engineer",
+      "company": "eBay",
+      "description": "At eBay, we're more than a global ecommerce leader — we’re changing the way the world shops and sells. Our platform empowers millions of buyers and sellers in more than 190 markets around the world. We’re committed to pushing boundaries and leaving our mark as we reinvent the future of ecommerce for enthusiasts. Our customers are our compass, authenticity thrives, bold ideas are welcome, and everyone can bring their unique selves to work — every day. We're in this together, sustaining the futur…",
+      "gold": []
+    },
+    {
+      "id": "5988264055",
+      "title": "Full Stack Software Developer - Java & .NET",
+      "company": "Cognizant",
+      "description": "Position Overview As a Software Developer, you will be part of a collaborative team building scalable, reactive web applications using modern full-stack technologies. You'll be mentored by experienced professionals and expected to contribute to real-world deliverables while continuously learning and growing. Key Responsibilities Development & Engineering:  Develop and maintain full-stack web applications using Java, Spring Reactive, and React JS  Design and implement RESTful APIs and reactive m…",
+      "gold": [
+        [
+          "Java"
+        ],
+        [
+          ".NET"
+        ],
+        [
+          "Spring Reactive",
+          "Spring"
+        ],
+        [
+          "React",
+          "React JS"
+        ],
+        [
+          "REST APIs",
+          "RESTful APIs"
+        ],
+        [
+          "Full Stack",
+          "Full-Stack",
+          "Full Stack Development",
+          "Full-Stack Development"
+        ]
+      ]
+    },
+    {
+      "id": "5996742186",
+      "title": "Senior Full Stack Software Engineer",
+      "company": "Thermon",
+      "description": "Who We Are Thermon is a global industrial technology leader and the world's foremost provider of mission-critical heating solutions. From power generation and semiconductors to oil & gas and food processing, our systems keep essential industries running safely, efficiently, and reliably. We don't just make heaters- we deliver complete, end-to-end solutions that include design, installation, controls, and monitoring. Our people and products transfer the warmth needed to make life work . Headquar…",
+      "gold": [
+        [
+          "Full Stack",
+          "Full-Stack",
+          "Full Stack Development",
+          "Full-Stack Development"
+        ]
+      ]
+    },
+    {
+      "id": "5991231302",
+      "title": "Software Engineering Manager",
+      "company": "Vectra",
+      "description": "Vectra® is the leader in AI-driven threat detection and response for hybrid and multi-cloud enterprises. The Vectra AI Platform delivers integrated signal across public cloud, SaaS, identity, and data center networks in a single platform. Powered by patented Attack Signal Intelligence, it empowers security teams to rapidly prioritize, investigate and respond to the most advanced cyber-attacks. With 35 patents in AI-driven threat detection and the most vendor references in MITRE D3FEND, organiza…",
+      "gold": []
+    },
+    {
+      "id": "5977334831",
+      "title": "Senior Software Developer | Oracle Database Platform Engineering",
+      "company": "Oracle",
+      "description": "Job Description Senior Software Developer (IC3) - Oracle Database Platform Engineering Location: United States Oracle Health Platform Engineering builds core platform capabilities that enable Oracle Health teams to deliver secure, scalable, highly available services. We operate with an AI-first engineering culture, using AI-assisted approaches to accelerate delivery and improve quality across system design, coding, testing, documentation, and operations. We are seeking a Senior Software Develop…",
+      "gold": []
+    },
+    {
+      "id": "5995877269",
+      "title": "Staff Software Engineer",
+      "company": "Q2 Software",
+      "description": "As passionate about our people as we are about our mission. Why Join Q2? Q2 is a leading provider of digital banking and lending solutions to banks, credit unions, alternative finance companies, and fintechs in the U.S. and internationally. Our mission is simple: build strong and diverse communities through innovative financial technology—and we do that by empowering our people to help create success for our customers. What Makes Q2 Special? Being as passionate about our people as we are about …",
+      "gold": []
+    },
+    {
+      "id": "5996233668",
+      "title": "Staff Software Engineer",
+      "company": "dbt Labs",
+      "description": "From Fivetran’s founding until now, our mission has remained the same: to make access to data as simple and reliable as electricity. With Fivetran, customer data arrives in their warehouses, canonical and ready to query, with no engineering or maintenance required. We’re proud that more organizations continue to leverage our technology every day to become truly data-driven. Fivetran and dbt Labs are bringing together two industry-leading companies with a shared mission: helping organizations un…",
+      "gold": []
+    },
+    {
+      "id": "5967861420",
+      "title": "Software Engineer",
+      "company": "Q2 Software",
+      "description": "As passionate about our people as we are about our mission. Why Join Q2? Q2 is a leading provider of digital banking and lending solutions to banks, credit unions, alternative finance companies, and fintechs in the U.S. and internationally. Our mission is simple: build strong and diverse communities through innovative financial technology—and we do that by empowering our people to help create success for our customers. What Makes Q2 Special? Being as passionate about our people as we are about …",
+      "gold": []
+    },
+    {
+      "id": "5986462885",
+      "title": "Software Engineer Manager",
+      "company": "CBRE",
+      "description": "About the Role: As a CBRE Software Engineering Manager, you will oversee a small to medium-sized team responsible for carrying out Master Systems Integration of Building Management Systems (BMS). This job is part of the Software Engineering job function responsible for delivering projects on a global scale for large enterprise clients using industry-leading technologies and processes. What You'll Do: - Provide formal supervision to employees. Monitor the training and development of staff. Condu…",
+      "gold": [
+        [
+          "Master Systems Integration",
+          "MSI"
+        ],
+        [
+          "Building Management Systems",
+          "BMS"
+        ],
+        [
+          "People Management",
+          "Supervision",
+          "Staff Supervision"
+        ]
+      ]
+    },
+    {
+      "id": "5994772344",
+      "title": "Architect Software Engineer",
+      "company": "Housecall Pro",
+      "description": "Help us build solutions that build better lives. At Housecall Pro, we show up to work every day to make a difference for real people: the home service professionals that support America’s 100 million homes. We’re all about the Pro, and dedicate our days to helping them streamline operations, scale their businesses, and—ultimately—save time so they can be with their families and live well. While our headquarters are based in Denver, Colorado, our team spans the globe, with teammates across Brazi…",
+      "gold": []
+    },
+    {
+      "id": "5989355920",
+      "title": "Staff Software Engineer",
+      "company": "Procore Technologies",
+      "description": "Procore Technologies is the leading technology partner for every stage of construction. We empower construction teams to drive efficiency and mitigate risk through actionable AI & data-driven insights. For over 20 years, we have been transforming the industry with purpose-built solutions for construction professionals and we’re looking for talented people to help us build together. We are looking for a Staff Software Engineer, Full Stack to deliver robust, scalable software features that transf…",
+      "gold": [
+        [
+          "Full Stack",
+          "Full-Stack",
+          "Full Stack Development",
+          "Full-Stack Development"
+        ]
+      ]
+    },
+    {
+      "id": "5989718421",
+      "title": "Full‑Stack Software Developer (FC-50024371)",
+      "company": "Cirrus Logic",
+      "description": "For over four decades, Cirrus Logic has been propelled by the top engineers in mixed-signal processing. Our rockstar team thrives on solving complex challenges with innovative end-user solutions for the world's top consumer brands. Cirrus Logic is also known for its award-winning culture, which was built on a foundation of inclusion and fairness, meaningful community engagement, and delivering enjoyable employee experiences at every turn. But we couldn’t do it without our extraordinary workforc…",
+      "gold": [
+        [
+          "Full Stack",
+          "Full-Stack",
+          "Full Stack Development",
+          "Full-Stack Development"
+        ]
+      ]
+    }
+  ]
+}

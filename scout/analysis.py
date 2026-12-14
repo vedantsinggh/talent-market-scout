@@ -26,7 +26,7 @@ from scout.schemas import (
     SkillCount,
     SkillStats,
 )
-from scout.skills import canonicalize, is_grounded
+from scout.skills import check_skill
 
 
 # --- Formatting (shared with the number guard via the facts text) -----------
@@ -186,6 +186,7 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
     skill_postings: dict[str, set[str]] = {}
     display: dict[str, str] = {}  # case-folded key -> first spelling seen
     ungrounded = 0
+    employer_named = 0
     irrelevant = 0
     seen_ids: set[str] = set()
     for extraction in extractions:
@@ -194,12 +195,12 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
             continue  # unknown id from the model, or a duplicate extraction
         seen_ids.add(posting.id)
         irrelevant += not extraction.is_relevant
-        text = f"{posting.title} {posting.description}"
         for raw_skill in extraction.skills:
-            if not is_grounded(raw_skill, text):
-                ungrounded += 1
+            verdict, name = check_skill(raw_skill, posting.title, posting.description, posting.company)
+            ungrounded += verdict == "ungrounded"
+            employer_named += verdict == "employer_name"
+            if verdict != "kept":
                 continue
-            name = canonicalize(raw_skill)
             key = name.lower()
             display.setdefault(key, name)
             skill_postings.setdefault(key, set()).add(posting.id)
@@ -217,7 +218,8 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
            for skill, ids in ranked[:config.TOP_SKILLS]]
     with_skills = len({pid for ids in skill_postings.values() for pid in ids})
     return SkillStats(top=top, postings_with_skills=with_skills, ungrounded_dropped=ungrounded,
-                      fallback_batches=fallback_batches, llm_marked_irrelevant=irrelevant)
+                      employer_name_dropped=employer_named, fallback_batches=fallback_batches,
+                      llm_marked_irrelevant=irrelevant)
 
 
 # --- Work mode ---------------------------------------------------------------

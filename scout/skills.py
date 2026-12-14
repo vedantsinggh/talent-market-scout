@@ -3,8 +3,9 @@
 The LLM proposes skill strings per posting. Python then:
 1. keeps a skill only if its wording (or a known alias) appears in that posting's
    title or snippet, which removes hallucinated skills;
-2. maps aliases to one canonical name ('Postgres' -> 'PostgreSQL');
-3. counts each canonical skill once per posting.
+2. drops a skill that is the employer's own name ('dbt' at 'dbt Labs');
+3. maps aliases to one canonical name ('Postgres' -> 'PostgreSQL');
+4. counts each canonical skill once per posting.
 """
 
 import re
@@ -98,10 +99,14 @@ def canonicalize(skill: str) -> str:
     return re.sub(r"\s+", " ", skill.strip())
 
 
+# Unicode hyphens and dashes ('Full‑Stack' with U+2011) and no-break spaces seen in real ads.
+_FOLD = str.maketrans({c: "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2212"} | {"\u00a0": " "})
+
+
 def mentions(text: str, phrase: str) -> bool:
-    """Case-insensitive whole-phrase match that works for 'C++', '.NET' and 'CI/CD'."""
-    pattern = r"(?<![a-z0-9])" + re.escape(phrase.lower()) + r"(?![a-z0-9+#])"
-    return re.search(pattern, text.lower()) is not None
+    """Case-insensitive whole-phrase match that works for 'C++', '.NET', 'CI/CD' and Unicode hyphens."""
+    pattern = r"(?<![a-z0-9])" + re.escape(phrase.lower().translate(_FOLD)) + r"(?![a-z0-9+#])"
+    return re.search(pattern, text.lower().translate(_FOLD)) is not None
 
 
 def is_grounded(skill: str, text: str) -> bool:
@@ -118,3 +123,16 @@ def dictionary_skills(text: str) -> set[str]:
         if alias not in AMBIGUOUS_ALIASES and mentions(text, alias):
             found.add(canonical)
     return found
+
+
+def check_skill(raw_skill: str, title: str, description: str, company: str) -> tuple[str, str]:
+    """The pipeline's checks on one LLM-proposed skill: ('kept' | 'ungrounded' | 'employer_name', canonical name).
+
+    Shared by scout.analysis and scripts/eval_skills.py so the eval scores what the brief counts.
+    """
+    if not is_grounded(raw_skill, f"{title} {description}"):
+        return "ungrounded", raw_skill
+    name = canonicalize(raw_skill)
+    if company and (mentions(company, name) or mentions(company, raw_skill.strip())):
+        return "employer_name", name
+    return "kept", name

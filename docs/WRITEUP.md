@@ -28,6 +28,7 @@ An optional second pause, `review_plan`, lets the user approve or edit the searc
 
 - **Skills are the weakest dimension.** Adzuna returns 500-character snippets, often company boilerplate, so skill shares are lower bounds and skill confidence is capped at Medium.
   - Grounding removes invented skills, and ranking by distinct employers stops one employer's template from dominating. Before that fix, "AI" topped the Austin list because of one employer's 12 ads.
+  - A 30-posting labelled set measures it: precision 0.67 and recall 0.33 at first, 0.87 and 0.41 after fixes the eval pointed to (employer names counted as skills, a Unicode-hyphen grounding bug). Half the snippets name no skill at all, so recall is capped by the data. The set is small and was used to tune the prompt, so the figures are optimistic.
   - Extraction still varies between runs on the same postings.
 - **Pay data is often sparse.** 6 of 62 Bangalore postings advertised pay. The brief reports that instead of falling back on Adzuna's predicted salaries, which made up 69 of the 89 Austin postings. Pay periods are inferred by value thresholds because Adzuna has no period field.
 - **The outlook is a demand-side proxy.** The job board shows employer demand, not candidate supply, and the rules (volume, employer count, reposts, seniority) are my own thresholds.
@@ -40,4 +41,4 @@ An optional second pause, `review_plan`, lets the user approve or edit the searc
 - Move persistence from SQLite (now opt-in via `SCOUT_DB_PATH`) to Postgres for a multi-user deployment.
 - Add a second data source (e.g. Jooble) to estimate coverage, and use cross-source agreement as an input to confidence.
 - Compare with earlier runs for the same role and location to show demand and pay trends, and calibrate the outlook thresholds against actual time-to-fill data.
-- Run evaluations on a fixed set of saved postings, scoring skill extraction against hand labels to measure precision and recall instead of judging by eye.
+- Grow the skill eval set beyond 30 postings, with a second labeller, and keep a held-out split that the prompt is never tuned on.

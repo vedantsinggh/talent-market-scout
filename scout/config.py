@@ -102,6 +102,7 @@ PAY_MEDIUM_COUNT = 10
 SKILL_MEDIUM_SHARE = 0.20
 SKILL_MEDIUM_ANALYSED = 30
 SKILL_MEDIUM_EMPLOYERS = 5  # one employer's repeated boilerplate must not look like a market trend
+RECOMMEND_SKILL_MIN_EMPLOYERS = 3  # a skill led with in a job description must come from several employers
 
 # Hiring outlook (demand-side proxy)
 COMPETITIVE_MATCHES = 200

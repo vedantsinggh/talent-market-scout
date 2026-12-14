@@ -59,9 +59,12 @@ SKILLS_SYSTEM = """You extract skills from job postings for the role "{role}".
 For each posting, list the skills WRITTEN in its title or snippet: named tools, technologies, programming
 languages, platforms, analytical or engineering methods (e.g. "statistics", "A/B testing"), and certifications.
 Copy the wording used in the text ("Postgres" stays "Postgres"). Use a short noun phrase per skill.
-Do NOT list duties or tasks ("analyse results", "prepare reports"), soft phrases from company marketing,
-industries, or years of experience. Do not infer skills that are not written. Snippets are truncated and
-often start with company boilerplate, so a short or empty list is normal.
+Include skills named in the job title ("Backend", "iOS", "Embedded") and domain methods or standards the
+candidate must apply ("IFRS 9", "GAAP", "HIPAA compliance").
+Do NOT list: the employer's name; what the employer builds, sells or is known for ("our AI platform",
+"we make semiconductors"), since that describes the company, not the job; duties or tasks ("analyse results",
+"prepare reports"); industries; years of experience. Do not infer skills that are not written. Snippets are
+truncated and often start with company boilerplate, so a short or empty list is normal.
 Set is_relevant = false when the posting is clearly a different occupation from "{role}".
 Return one entry per posting_id given, and no other ids."""
 
