@@ -43,7 +43,10 @@ def load_hosted_secrets() -> None:
             if isinstance(val, (str, int, float, bool)) and str(val).strip():
                 os.environ.setdefault(str(name).strip(), str(val).strip())
                 copied.append(str(name).strip())
-    print(f"scout: Streamlit secrets copied to environment: {sorted(copied)}", file=sys.stderr)
+    empty = sorted(str(k) for k, v in secrets.items() if not hasattr(v, "items") and not str(v).strip())
+    print(f"scout: Streamlit secrets found: {sorted(map(str, secrets))}; copied: {sorted(copied)}; "
+          f"empty values: {empty}; Adzuna id in environment: {bool(os.getenv('ADZUNA_APP_ID'))}",
+          file=sys.stderr)
 
 
 load_hosted_secrets()
