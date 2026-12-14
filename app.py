@@ -22,19 +22,28 @@ from langgraph.types import Command
 
 
 def load_hosted_secrets() -> None:
-    """Copy root-level Streamlit secrets into the environment.
+    """Copy Streamlit secrets into the environment.
 
     On Streamlit Community Cloud the keys live in st.secrets, not .env, and
     scout.config reads os.environ at import, so this must run before importing scout.
+    Keys inside a [section] are copied too. Only key names are logged, never values.
     Locally there is usually no secrets.toml, and .env is used as before.
     """
+    import sys
+
     try:
-        secrets = dict(st.secrets)
-    except Exception:  # no secrets.toml: running locally with .env
+        secrets = {key: st.secrets[key] for key in st.secrets.keys()}
+    except Exception as exc:  # no secrets.toml: running locally with .env
+        print(f"scout: no Streamlit secrets loaded ({type(exc).__name__})", file=sys.stderr)
         return
+    copied = []
     for key, value in secrets.items():
-        if isinstance(value, (str, int, float, bool)):
-            os.environ.setdefault(key, str(value))
+        items = value.items() if hasattr(value, "items") else [(key, value)]
+        for name, val in items:
+            if isinstance(val, (str, int, float, bool)) and str(val).strip():
+                os.environ.setdefault(str(name).strip(), str(val).strip())
+                copied.append(str(name).strip())
+    print(f"scout: Streamlit secrets copied to environment: {sorted(copied)}", file=sys.stderr)
 
 
 load_hosted_secrets()

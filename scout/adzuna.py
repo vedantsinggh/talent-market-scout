@@ -61,7 +61,7 @@ class AdzunaClient:
         cache_only: bool = False,
     ):
         if not app_id or not app_key:
-            raise AdzunaError("ADZUNA_APP_ID and ADZUNA_APP_KEY must be set in .env")
+            raise AdzunaError("ADZUNA_APP_ID and ADZUNA_APP_KEY must be set in .env or Streamlit secrets")
         self._credentials = {"app_id": app_id, "app_key": app_key}
         self._http = http or httpx.Client(timeout=config.ADZUNA_TIMEOUT_SECONDS)
         self._cache_dir = cache_dir
