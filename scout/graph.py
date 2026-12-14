@@ -17,7 +17,7 @@ from langgraph.store.sqlite import SqliteStore
 from pydantic import BaseModel
 
 from scout import config, schemas
-from scout.nodes.analyse import compute_market_stats_node, extract_skills_batch
+from scout.nodes.analyse import compute_market_stats_node, extract_skills_batch, select_relevant_postings
 from scout.nodes.brief import write_brief
 from scout.nodes.deps import Deps
 from scout.nodes.intake import ask_clarification, assess_request, plan_search, review_plan
@@ -28,6 +28,7 @@ from scout.routing import (
     route_after_collect,
     route_after_plan,
     route_after_search_model,
+    route_after_selection,
 )
 from scout.state import ScoutState
 
@@ -84,6 +85,7 @@ def build_graph(deps: Deps, checkpointer=None, store: BaseStore | None = None,
     g.add_node("collect_postings", collect_postings)
     g.add_node("broaden_search", broaden_search)
     g.add_node("extract_skills_batch", partial(extract_skills_batch, deps=deps))
+    g.add_node("select_relevant_postings", select_relevant_postings)
     g.add_node("compute_market_stats", partial(compute_market_stats_node, deps=deps))
     g.add_node("write_brief", partial(write_brief, deps=deps))
     g.add_node("save_preferences", save_preferences)
@@ -99,11 +101,14 @@ def build_graph(deps: Deps, checkpointer=None, store: BaseStore | None = None,
     # Tool-calling loop: the model asks, the tool node executes, the model sees results
     g.add_conditional_edges("call_search_model", route_after_search_model, ["run_search_tools", "collect_postings"])
     g.add_edge("run_search_tools", "call_search_model")
-    # Decision 2: enough postings, or broaden and fetch again (fan-out via Send when enough)
+    # Read new postings in parallel batches (Send): skills plus an on-role verdict per posting
     g.add_conditional_edges("collect_postings", route_after_collect,
-                            ["broaden_search", "extract_skills_batch", "compute_market_stats"])
+                            ["extract_skills_batch", "select_relevant_postings"])
+    g.add_edge("extract_skills_batch", "select_relevant_postings")
+    # Decision 2: enough on-role postings, or broaden and fetch again
+    g.add_conditional_edges("select_relevant_postings", route_after_selection,
+                            ["broaden_search", "compute_market_stats"])
     g.add_edge("broaden_search", "call_search_model")
-    g.add_edge("extract_skills_batch", "compute_market_stats")
     g.add_edge("compute_market_stats", "write_brief")
     g.add_edge("write_brief", "save_preferences")
     g.add_edge("save_preferences", END)

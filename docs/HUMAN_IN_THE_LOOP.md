@@ -1,0 +1,11 @@
+# Human in the loop
+
+Both pauses, how a run resumes, and what is remembered between runs.
+
+- **Pausing:** `ask_clarification` calls `interrupt({"type": "clarification", "questions": [...]})`. The run stops, and the checkpointer stores the state under the run's `thread_id`.
+- **Resuming:** the caller resumes with `graph.invoke(Command(resume=answers), {"configurable": {"thread_id": same_id}})`. LangGraph reloads that checkpoint and re-runs `ask_clarification` from the top. This time `interrupt()` returns `answers`, and the node writes them to `clarifications`.
+- **The checkpointer** is an `InMemorySaver` by default. With `SCOUT_DB_PATH` set, it is a `SqliteSaver`, so a paused run survives a restart. `python -m scout.cli --thread <id>` resumes it. The Pydantic state classes are registered in the serializer allowlist of both savers. Without that, LangGraph warns that a future version will refuse to load them.
+- **Second pause (optional):** with `require_plan_approval=True` (`--approve-plan`, or the sidebar checkbox), `review_plan` pauses before any API call. Resume with `{"action": "approve"}` or `{"action": "edit", "plan": {...}}`. Invalid edits are rejected by `SearchPlan` validation, the original plan is kept, and the rejection is recorded.
+- **Budget before spending:** the plan-review payload includes `live_calls_left` (Adzuna calls left under `ADZUNA_LIVE_CALL_LIMIT`), `max_search_calls` and `budget_short`. When the budget is short, the UI and CLI warn and offer to approve with cached data only. The CLI prints the budget at start even without plan review, and the sidebar always shows it.
+- **In the web UI,** the compiled graph, checkpointer and Store are created once per server process (`st.cache_resource`). The browser session holds only its `thread_id`. Each Streamlit rerun reads `graph.get_state(config).interrupts` to decide whether to show questions, the plan editor, or the brief.
+- **Long-term memory (stretch):** a currency the user names explicitly ("... in USD") is saved to the LangGraph Store under `("preferences", user_id)`. The next run for that user applies it when no currency is named, and the brief records the source. By default the Store is in memory and lasts until the process exits. With `SCOUT_DB_PATH` set, it is a `SqliteStore` and survives restarts.

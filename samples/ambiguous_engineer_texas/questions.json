@@ -5,22 +5,22 @@
       "questions": [
         {
           "topic": "role",
-          "question": "What type of engineer are you looking to hire?",
+          "question": "Which specific type of engineer are you looking to hire?",
           "options": [
             "Software Engineer",
-            "Civil Engineer",
             "Mechanical Engineer",
+            "Civil Engineer",
             "Electrical Engineer"
           ]
         },
         {
           "topic": "location",
-          "question": "Which city in Texas would you like to target?",
+          "question": "Which city or metro area in Texas are you searching in?",
           "options": [
             "Austin",
             "Houston",
             "Dallas",
-            "All of Texas"
+            "Statewide / Any"
           ]
         }
       ],

@@ -15,6 +15,7 @@ graph TD;
 	collect_postings(collect_postings)
 	broaden_search(broaden_search)
 	extract_skills_batch(extract_skills_batch)
+	select_relevant_postings(select_relevant_postings)
 	compute_market_stats(compute_market_stats)
 	write_brief(write_brief)
 	save_preferences(save_preferences)
@@ -26,16 +27,17 @@ graph TD;
 	broaden_search --> call_search_model;
 	call_search_model -.-> collect_postings;
 	call_search_model -.-> run_search_tools;
-	collect_postings -.-> broaden_search;
-	collect_postings -.-> compute_market_stats;
 	collect_postings -.-> extract_skills_batch;
+	collect_postings -.-> select_relevant_postings;
 	compute_market_stats --> write_brief;
-	extract_skills_batch --> compute_market_stats;
+	extract_skills_batch --> select_relevant_postings;
 	load_preferences --> assess_request;
 	plan_search -.-> call_search_model;
 	plan_search -.-> review_plan;
 	review_plan --> call_search_model;
 	run_search_tools --> call_search_model;
+	select_relevant_postings -.-> broaden_search;
+	select_relevant_postings -.-> compute_market_stats;
 	write_brief --> save_preferences;
 	save_preferences --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2

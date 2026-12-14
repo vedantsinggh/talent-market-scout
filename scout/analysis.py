@@ -187,14 +187,12 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
     display: dict[str, str] = {}  # case-folded key -> first spelling seen
     ungrounded = 0
     employer_named = 0
-    irrelevant = 0
     seen_ids: set[str] = set()
     for extraction in extractions:
         posting = by_id.get(extraction.posting_id)
         if posting is None or posting.id in seen_ids:
             continue  # unknown id from the model, or a duplicate extraction
         seen_ids.add(posting.id)
-        irrelevant += not extraction.is_relevant
         for raw_skill in extraction.skills:
             verdict, name = check_skill(raw_skill, posting.title, posting.description, posting.company)
             ungrounded += verdict == "ungrounded"
@@ -218,8 +216,7 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
            for skill, ids in ranked[:config.TOP_SKILLS]]
     with_skills = len({pid for ids in skill_postings.values() for pid in ids})
     return SkillStats(top=top, postings_with_skills=with_skills, ungrounded_dropped=ungrounded,
-                      employer_name_dropped=employer_named, fallback_batches=fallback_batches,
-                      llm_marked_irrelevant=irrelevant)
+                      employer_name_dropped=employer_named, fallback_batches=fallback_batches)
 
 
 # --- Work mode ---------------------------------------------------------------

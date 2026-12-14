@@ -1,25 +1,25 @@
 {
   "role": "Software Engineer",
   "location": "Austin",
-  "summary": "In Austin, the market for Software Engineer features 1,033 matched postings on Adzuna from 57 distinct employers over the last 30 days. Advertised annual pay has a median of 156,100 USD, with the middle 50% ranging from 122,000 USD to 177,500 USD based on 20 postings disclosing pay. Top skills mentioned include AI, C++, Linux, Python, and Java.",
+  "summary": "Demand for Software Engineer in Austin is reflected in 1,084 matched postings, though pay data is sparse with only 18% of analysed postings disclosing pay, yielding a median of 168,250 USD. Top mentioned skills include C++ in 6 of 88 postings (7%) and AI in 5 of 88 postings (6%). Additionally, 9 of 88 postings (10%) mention remote, work from home or hybrid work.",
   "insights": [
     {
       "id": "demand_volume",
       "dimension": "demand",
-      "finding": "1,033 postings matched on Adzuna for Software Engineer in Austin (last 30 days); 89 unique relevant postings were analysed after removing 6 duplicates.",
+      "finding": "1,084 postings matched on Adzuna for Software Engineer in Austin (last 30 days); 88 unique relevant postings were analysed after removing 2 duplicates.",
       "confidence": "High",
-      "supporting_postings": 89,
+      "supporting_postings": 88,
       "evidence_posting_ids": [
-        "5962559172",
-        "5962828147",
-        "5962854223",
-        "5962938146",
-        "5963355421",
-        "5963697715",
-        "5964287802",
-        "5964378602",
-        "5964988857",
-        "5966895741"
+        "5966895741",
+        "5967573444",
+        "5968756436",
+        "5969231065",
+        "5969760563",
+        "5971788515",
+        "5972747551",
+        "5973842064",
+        "5974777505",
+        "5975947797"
       ],
       "calculation": "matched = max Adzuna 'count' across queries; analysed = relevant postings after dedupe",
       "assumptions": []
@@ -27,20 +27,20 @@
     {
       "id": "demand_recency",
       "dimension": "demand",
-      "finding": "46 of 89 postings (52%) were posted in the last 7 days; median posting age is 6.6 days.",
+      "finding": "45 of 88 postings (51%) were posted in the last 7 days; median posting age is 7.0 days.",
       "confidence": "High",
-      "supporting_postings": 89,
+      "supporting_postings": 88,
       "evidence_posting_ids": [
-        "5962559172",
-        "5962828147",
-        "5962854223",
-        "5962938146",
-        "5963355421",
-        "5963697715",
-        "5964287802",
-        "5964378602",
-        "5964988857",
-        "5966895741"
+        "5966895741",
+        "5967573444",
+        "5968756436",
+        "5969231065",
+        "5969760563",
+        "5971788515",
+        "5972747551",
+        "5973842064",
+        "5974777505",
+        "5975947797"
       ],
       "calculation": "age = generation time - 'created'; share with age <= 7 days",
       "assumptions": []
@@ -48,20 +48,20 @@
     {
       "id": "demand_employers",
       "dimension": "demand",
-      "finding": "Top hiring employers: Elastic (12), Oracle Corporation (4), Charles Schwab (4), Procore (3), Panic Button (2); 57 distinct employers in total.",
+      "finding": "Top hiring employers: Elastic (12), Emerson (4), Oracle Corporation (4), Procore (3), Charles Schwab (3); 57 distinct employers in total.",
       "confidence": "High",
-      "supporting_postings": 25,
+      "supporting_postings": 26,
       "evidence_posting_ids": [
-        "5962854223",
-        "5962938146",
         "5983861164",
         "5983861431",
         "5983862005",
+        "5989792810",
         "5989973342",
         "5990067081",
-        "5991299887",
+        "5990606140",
         "5991300544",
-        "5991317895"
+        "5991317895",
+        "5993502129"
       ],
       "calculation": "postings per employer after normalising company names",
       "assumptions": []
@@ -69,42 +69,42 @@
     {
       "id": "pay_range",
       "dimension": "compensation",
-      "finding": "Advertised annual pay: median 156,100 USD, middle 50% 122,000 USD to 177,500 USD, from 20 postings (22% of analysed postings disclose pay).",
+      "finding": "Advertised annual pay: median 168,250 USD, middle 50% 135,000 USD to 191,000 USD, from 16 postings (18% of analysed postings disclose pay).",
       "confidence": "Medium",
-      "supporting_postings": 20,
+      "supporting_postings": 16,
       "evidence_posting_ids": [
-        "5962828147",
-        "5962854223",
-        "5962938146",
-        "5964287802",
-        "5964378602",
         "5967573444",
         "5968756436",
-        "5969103409",
         "5969760563",
-        "5971788515"
+        "5971788515",
+        "5974777505",
+        "5975947797",
+        "5979138571",
+        "5982311045",
+        "5989355920",
+        "5994422570"
       ],
       "calculation": "midpoint of salary_min/max per posting, annualised, Tukey outliers removed, quartiles with statistics.quantiles(method='inclusive')",
       "assumptions": [
-        "69 Adzuna-estimated salaries excluded"
+        "72 Adzuna-estimated salaries excluded"
       ]
     },
     {
       "id": "skill_1",
       "dimension": "skills",
-      "finding": "AI is mentioned in 9 of 89 postings (10%) from 9 employers.",
+      "finding": "Senior Software Engineer is mentioned in 9 of 88 postings (10%) from 8 employers.",
       "confidence": "Low",
       "supporting_postings": 9,
       "evidence_posting_ids": [
-        "5963355421",
-        "5980479700",
-        "5980531765",
-        "5982311045",
+        "5973842064",
+        "5978737827",
         "5983862005",
         "5988225894",
         "5988241029",
-        "5989355920",
-        "5989972318"
+        "5989792810",
+        "5990606140",
+        "5998111919",
+        "5998267184"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -114,11 +114,10 @@
     {
       "id": "skill_2",
       "dimension": "skills",
-      "finding": "C++ is mentioned in 7 of 89 postings (8%) from 7 employers.",
+      "finding": "C++ is mentioned in 6 of 88 postings (7%) from 6 employers.",
       "confidence": "Low",
-      "supporting_postings": 7,
+      "supporting_postings": 6,
       "evidence_posting_ids": [
-        "5963697715",
         "5988076392",
         "5989975507",
         "5989978241",
@@ -134,15 +133,16 @@
     {
       "id": "skill_3",
       "dimension": "skills",
-      "finding": "Linux is mentioned in 5 of 89 postings (6%) from 5 employers.",
+      "finding": "Staff Software Engineer is mentioned in 6 of 88 postings (7%) from 6 employers.",
       "confidence": "Low",
-      "supporting_postings": 5,
+      "supporting_postings": 6,
       "evidence_posting_ids": [
-        "5963697715",
-        "5969231065",
-        "5989978241",
-        "5993735106",
-        "5994422570"
+        "5972747551",
+        "5980479700",
+        "5982462299",
+        "5989355920",
+        "5999600918",
+        "6000995570"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -152,15 +152,15 @@
     {
       "id": "skill_4",
       "dimension": "skills",
-      "finding": "Python is mentioned in 5 of 89 postings (6%) from 5 employers.",
+      "finding": "AI is mentioned in 5 of 88 postings (6%) from 5 employers.",
       "confidence": "Low",
       "supporting_postings": 5,
       "evidence_posting_ids": [
-        "5963697715",
-        "5989975507",
-        "5989978241",
-        "5992379691",
-        "5993735106"
+        "5982311045",
+        "5983862005",
+        "5988241029",
+        "5989972318",
+        "5995633171"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -170,20 +170,41 @@
     {
       "id": "skill_5",
       "dimension": "skills",
-      "finding": "Java is mentioned in 6 of 89 postings (7%) from 3 employers.",
+      "finding": "Software Engineer is mentioned in 5 of 88 postings (6%) from 5 employers.",
       "confidence": "Low",
-      "supporting_postings": 6,
+      "supporting_postings": 5,
       "evidence_posting_ids": [
-        "5989972318",
-        "5991299887",
-        "5991300544",
-        "5991317895",
-        "5996234281",
-        "5998545109"
+        "5966895741",
+        "5968756436",
+        "5975947797",
+        "5980531765",
+        "5981041302"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
         "Adzuna snippets are 500 characters, so skill shares are lower bounds"
+      ]
+    },
+    {
+      "id": "remote_share",
+      "dimension": "work_mode",
+      "finding": "9 of 88 postings (10%) mention remote, work from home or hybrid work in the title or snippet.",
+      "confidence": "Medium",
+      "supporting_postings": 9,
+      "evidence_posting_ids": [
+        "5967573444",
+        "5973842064",
+        "5977900144",
+        "5981040170",
+        "5992379177",
+        "5992379691",
+        "5995404997",
+        "5998545109",
+        "5998555187"
+      ],
+      "calculation": "postings whose title or snippet contains the whole word remote or hybrid, or work from home, case-insensitive (REMOTE_MENTION), counted once each",
+      "assumptions": [
+        "Adzuna snippets are 500 characters, so the share is a lower bound"
       ]
     }
   ],
@@ -192,30 +213,30 @@
     "salary_band": {
       "currency": "USD",
       "period": "annual",
-      "low": 122000.0,
-      "high": 177500.0,
-      "basis": "middle 50% of 20 advertised salaries"
+      "low": 135000.0,
+      "high": 191000.0,
+      "basis": "middle 50% of 16 advertised salaries"
     },
     "top_skills": [
-      "AI",
+      "Senior Software Engineer",
       "C++",
-      "Linux",
-      "Python",
-      "Java"
+      "Staff Software Engineer",
+      "AI",
+      "Software Engineer"
     ],
     "notes": [
-      "Salary band rests on 20 advertised salaries; validate before quoting.",
-      "Skill shares come from 500-character ad snippets and understate how often skills are required."
+      "Salary band rests on 16 advertised salaries; validate before quoting.",
+      "73 of 88 postings name any skill in their 500-character Adzuna snippet; skill shares are lower bounds."
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "The competitive outlook fits because there were 1033 matched postings, 57 distinct employers, and a repost rate of 6%.",
+    "reason": "The market outlook is Competitive (Medium confidence) based on 1084 matched postings across 57 distinct employers with a repost rate 2%.",
     "confidence": "Medium",
     "signals": {
-      "matched_total": 1033,
+      "matched_total": 1084,
       "distinct_employers": 57,
-      "repost_rate": 0.063,
+      "repost_rate": 0.022,
       "seniority": "any"
     }
   },
@@ -232,12 +253,12 @@
     "questions_and_answers": [
       {
         "round": 1,
-        "question": "What type of engineer are you looking to hire?",
+        "question": "Which specific type of engineer are you looking to hire?",
         "answer": "Software engineer"
       },
       {
         "round": 1,
-        "question": "Which city in Texas would you like to target?",
+        "question": "Which city or metro area in Texas are you searching in?",
         "answer": "Austin"
       }
     ],
@@ -245,13 +266,15 @@
       "title_variants": [
         "Software Engineer",
         "Software Developer",
-        "Full Stack Engineer"
+        "Full Stack Engineer",
+        "Backend Engineer"
       ],
       "country_code": "us",
       "location": "Austin",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "These title variants capture the most common terms employers use for general software engineering roles in the Austin market."
+      "rationale": "Common Software Engineer titles are selected for Austin to cover general, full stack, and backend development roles across tech employers.",
+      "work_mode": "any"
     },
     "plan_feedback": null,
     "queries_run": [
@@ -260,23 +283,37 @@
     ],
     "live_api_calls": 0,
     "cached_api_calls": 2,
-    "matched_total": 1033,
-    "postings_analysed": 89,
-    "duplicates_removed": 6,
+    "matched_total": 1084,
+    "postings_fetched": 98,
+    "postings_off_role": 10,
+    "postings_analysed": 88,
+    "duplicates_removed": 2,
     "broaden_attempts": 0,
     "insufficient_evidence": false,
     "errors": [],
     "assumptions": [
       "Defaulted seniority to any",
       "Defaulted work mode to any",
-      "69 salaries were Adzuna estimates (salary_is_predicted=1) and were excluded.",
-      "The LLM judged 3 kept postings to be a different role; they stay in the counts because the title filter decides relevance.",
-      "5 of 100 fetched postings dropped: title did not match ['Software Engineer', 'Software Developer', 'Full Stack Engineer']."
+      "72 salaries were Adzuna estimates (salary_is_predicted=1) and were excluded.",
+      "1 LLM-extracted skills were dropped because their wording was not in the posting text.",
+      "10 of 98 fetched postings were judged a different role and left out (e.g. Leader, Software Engineering; Software Engineer Manager; Software Engineer Analyst; Manager Software Engineering; Software Engineering Manager)."
     ],
     "models_used": [
-      "gemini-3.5-flash-lite"
+      "gemini-3.5-flash"
     ],
+    "llm_usage": {
+      "calls": 10,
+      "calls_by_model": {
+        "gemini-3.5-flash": 10
+      },
+      "fallback_calls": 0,
+      "failed_calls": 0,
+      "calls_without_token_usage": 0,
+      "input_tokens": 16326,
+      "output_tokens": 18735,
+      "seconds": 93.448
+    },
     "data_source": "The Adzuna API (https://developer.adzuna.com)",
-    "generated_at": "2026-12-12T01:56:07.729415Z"
+    "generated_at": "2026-12-14T10:21:05.529882Z"
   }
 }

@@ -137,7 +137,7 @@ def _recommendation_notes(stats: MarketStats) -> list[str]:
 
 def _run_notes(state: ScoutState, stats: MarketStats, brief_notes: list[str],
                brief_models: list[str], brief_calls: list[LLMCall], deps: Deps) -> RunNotes:
-    assumptions = [*state.get("assumptions", []), *state.get("collection_notes", []), *brief_notes]
+    assumptions = [*state.get("assumptions", []), *state.get("relevance_notes", []), *brief_notes]
     return RunNotes(
         original_request=state["raw_request"],
         interpreted_request=state["request"],
@@ -148,6 +148,8 @@ def _run_notes(state: ScoutState, stats: MarketStats, brief_notes: list[str],
         live_api_calls=state.get("live_api_calls", 0),
         cached_api_calls=state.get("cached_api_calls", 0),
         matched_total=stats.demand.matched_total,
+        postings_fetched=len(state.get("fetched_postings", [])),
+        postings_off_role=state.get("postings_off_role", 0),
         postings_analysed=stats.demand.analysed,
         duplicates_removed=stats.demand.duplicates_removed,
         broaden_attempts=state.get("broaden_attempts", 0),

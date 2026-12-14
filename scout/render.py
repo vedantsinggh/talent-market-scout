@@ -46,7 +46,8 @@ def brief_to_markdown(brief: MarketBrief) -> str:
     lines += [
         f"- Queries: {'; '.join(notes.queries_run) or 'none'}",
         f"- Adzuna calls: {notes.live_api_calls} live, {notes.cached_api_calls} from cache",
-        f"- Postings: {notes.matched_total} matched, {notes.postings_analysed} analysed, "
+        f"- Postings: {notes.matched_total} matched, {notes.postings_fetched} fetched, "
+        f"{notes.postings_off_role} judged a different role, {notes.postings_analysed} analysed, "
         f"{notes.duplicates_removed} duplicates removed, {notes.broaden_attempts} broadened searches",
         f"- Evidence sufficient: {'no' if notes.insufficient_evidence else 'yes'}",
     ]

@@ -26,3 +26,6 @@ research/
 
 # Agent worktrees
 .claude/
+
+# Coverage data
+.coverage

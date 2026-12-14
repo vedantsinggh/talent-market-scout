@@ -1,7 +1,9 @@
 """Regenerate the two runs in samples/ with live Gemini + Adzuna calls.
 
 Clarifying questions are answered from a fixed table keyed by question topic, so
-the ambiguous run is reproducible without typing. Each pause and answer is saved.
+the ambiguous run is reproducible without typing. Each pause and answer is saved,
+and postings.json holds every fetched posting with the LLM's on-role verdict and
+skills, so each number in the brief can be traced to the postings behind it.
 
     python -m scripts.run_samples
 """
@@ -46,7 +48,30 @@ def run(request: str, folder: str) -> None:
     (out / "brief.json").write_text(state["brief"].model_dump_json(indent=2))
     (out / "brief.md").write_text(state["brief_markdown"])
     (out / "questions.json").write_text(json.dumps({"request": request, "pauses": pauses}, indent=2))
+    (out / "postings.json").write_text(json.dumps(postings_evidence(state), indent=2, ensure_ascii=False) + "\n")
     print(f"{request!r}: {len(pauses)} pause(s), {state['brief'].run_notes.postings_analysed} postings -> {out}")
+
+
+def postings_evidence(state: dict) -> list[dict]:
+    """Every fetched posting, with whether it was analysed and what the LLM read from it.
+
+    The ad snippet is left out: Adzuna's terms cover research use, not republishing
+    their ad text, so each row links to the ad (redirect_url) instead. Raw skills are
+    the LLM's output before grounding; the brief counts only those whose wording
+    appears in the posting text.
+    """
+    read = {e.posting_id: e for e in state.get("skill_extractions", [])}
+    analysed = {p.id for p in state.get("postings", [])}
+    rows = []
+    for posting in state.get("fetched_postings", []):
+        extraction = read.get(posting.id)
+        rows.append({
+            **posting.model_dump(mode="json", exclude={"description"}),
+            "analysed": posting.id in analysed,
+            "llm_on_role": extraction.is_relevant if extraction else None,
+            "llm_skills_raw": extraction.skills if extraction else [],
+        })
+    return rows
 
 
 if __name__ == "__main__":

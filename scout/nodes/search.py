@@ -6,7 +6,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 
 from scout import config, prompts
 from scout.nodes.deps import Deps
-from scout.normalize import SENIORITY_WORDS, dedupe, is_relevant, normalize_posting
+from scout.normalize import SENIORITY_WORDS, dedupe_with_copies, normalize_posting
 from scout.schemas import JobPosting, SearchPlan
 from scout.state import ScoutState
 
@@ -97,10 +97,10 @@ def _plan_driven_calls(plan: SearchPlan, limit: int) -> AIMessage:
 
 
 def collect_postings(state: ScoutState) -> dict:
-    """Rebuild the posting set from every tool result so far. Pure Python and idempotent."""
+    """Rebuild the fetched posting set from every tool result so far. Pure Python and idempotent."""
     plan = state["search_plan"]
     fetched: dict[str, JobPosting] = {}
-    errors, queries, notes = [], [], []
+    errors, queries = [], []
     live = cached = matched_here = 0
 
     for message in state.get("messages", []):
@@ -127,20 +127,17 @@ def collect_postings(state: ScoutState) -> dict:
             if posting:
                 fetched.setdefault(posting.id, posting)  # same ad found by two queries
 
-    relevant = [p for p in fetched.values() if is_relevant(p.title, state["relevance_titles"])]
-    if len(relevant) < len(fetched):
-        notes.append(f"{len(fetched) - len(relevant)} of {len(fetched)} fetched postings dropped: "
-                     f"title did not match {state['relevance_titles']}.")
-    unique, reposts = dedupe(relevant)
+    # No relevance filter here: the skill-extraction LLM marks each posting on-role or
+    # not, so a posting with an unusual title still gets read before it is judged.
+    unique, copies = dedupe_with_copies(list(fetched.values()))
     return {
-        "postings": unique,
-        "duplicates_removed": reposts,
+        "fetched_postings": unique,
+        "repost_copies": copies,
         "api_total_matches": matched_here,
         "queries_run": queries,
         "live_api_calls": live,
         "cached_api_calls": cached,
         "search_errors": errors,
-        "collection_notes": notes,
     }
 
 

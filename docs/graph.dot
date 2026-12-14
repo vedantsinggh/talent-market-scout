@@ -12,6 +12,7 @@ digraph scout {
   "collect_postings";
   "broaden_search";
   "extract_skills_batch" [label="extract_skills_batch\n(LLM)", fillcolor="#dae8fc"];
+  "select_relevant_postings";
   "compute_market_stats";
   "write_brief" [label="write_brief\n(LLM)", fillcolor="#dae8fc"];
   "save_preferences";
@@ -23,16 +24,17 @@ digraph scout {
   "broaden_search" -> "call_search_model";
   "call_search_model" -> "collect_postings" [style=dashed];
   "call_search_model" -> "run_search_tools" [style=dashed];
-  "collect_postings" -> "broaden_search" [style=dashed];
-  "collect_postings" -> "compute_market_stats" [style=dashed];
   "collect_postings" -> "extract_skills_batch" [style=dashed];
+  "collect_postings" -> "select_relevant_postings" [style=dashed];
   "compute_market_stats" -> "write_brief";
-  "extract_skills_batch" -> "compute_market_stats";
+  "extract_skills_batch" -> "select_relevant_postings";
   "load_preferences" -> "assess_request";
   "plan_search" -> "call_search_model" [style=dashed];
   "plan_search" -> "review_plan" [style=dashed];
   "review_plan" -> "call_search_model";
   "run_search_tools" -> "call_search_model";
+  "select_relevant_postings" -> "broaden_search" [style=dashed];
+  "select_relevant_postings" -> "compute_market_stats" [style=dashed];
   "write_brief" -> "save_preferences";
   "save_preferences" -> "__end__";
 }

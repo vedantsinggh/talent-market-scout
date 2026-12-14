@@ -14,9 +14,10 @@ Live calls on 2026-12-12 showed:
 
 ## Relevance and duplicates
 
-- **Relevant** posting: its title contains every core word (seniority and stop words removed) of the requested role or of one plan title variant. "Senior Data Analyst – SQL" matches "Data Analyst"; "Data Engineer" does not. Deterministic, so the count can be explained posting by posting.
+- **Relevant (on-role) posting:** judged by the LLM while it reads the posting for skills. It is on-role when it is the requested role or a close variant (other seniority, specialisation or wording: "BI Analyst" for "Data Analyst"), and off-role when it is a different occupation ("Data Entry Operator", "Data Engineer"). Only on-role postings are analysed. The run notes give the off-role count with example titles, and `samples/*/postings.json` lists the verdict for every posting.
+- **Title rule (fallback):** when an LLM batch fails or skips a posting, a posting is on-role if its title contains every core word (seniority and stop words removed) of the requested role or of one plan title variant. "Senior Data Analyst – SQL" matches "Data Analyst"; "BI Analyst" does not. The title rule was the primary check in the first version; it missed unusual titles before anything read them.
 - **Same ad from two queries** (same `id`): kept once, not counted as a duplicate.
-- **Duplicate:** same normalised title + normalised employer (legal suffixes such as "Pvt Ltd" and "Inc" removed) + first 200 characters of the normalised description. The earliest `created` is kept. Location is left out on purpose: in the US sample, one employer posted the same text in three cities. Same title and employer with different text were treated as separate openings.
+- **Duplicate:** same normalised title + normalised employer (legal suffixes such as "Pvt Ltd" and "Inc" removed) + first 200 characters of the normalised description. The earliest `created` is kept. The repost rate counts only reposts of on-role postings. Location is left out on purpose: in the US sample, one employer posted the same text in three cities. Same title and employer with different text were treated as separate openings.
 
 ## Demand
 
@@ -47,7 +48,7 @@ Live calls on 2026-12-12 showed:
 5. Each canonical skill counts once per posting.
 6. **Recommendation floor:** the brief's "lead the job description with" list takes only skills named by at least 3 distinct employers. Three is the smallest count that isn't one employer's template plus one coincidence. A thinner list is stated, not padded.
 
-Extraction quality is measured in `eval/` (see the README section "Skill extraction eval").
+Extraction quality is measured in `eval/` (see [LLM_DESIGN.md](LLM_DESIGN.md#skill-extraction-eval)).
 5. **Ranking:** distinct employers first, then postings. One employer posting 12 ads with "the Search AI company" in its boilerplate otherwise put "AI" first for Austin software engineers.
 
 ## Work mode

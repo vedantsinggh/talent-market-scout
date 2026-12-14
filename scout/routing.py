@@ -33,26 +33,32 @@ def route_after_search_model(state: ScoutState) -> str:
 
 
 def route_after_collect(state: ScoutState) -> str | list[Send]:
-    """Decision 2: enough relevant postings? If not, broaden (at most twice).
+    """Fan out one Send per batch of postings not read yet, so they are read in parallel.
 
-    With enough postings, or retries used up, fan out one Send per batch of
-    postings so skill extraction runs in parallel.
+    After a broadened search only the new postings are sent; earlier extractions are
+    kept by the operator.add reducer. With nothing new, go straight to selection.
     """
-    postings = state.get("postings", [])
-    enough = len(postings) >= config.MIN_RELEVANT_POSTINGS
-    budget_left = state.get("search_calls_made", 0) < config.MAX_SEARCH_CALLS_PER_RUN
-    can_broaden = state.get("broaden_attempts", 0) < config.MAX_BROADEN_ATTEMPTS and budget_left
-
-    if not enough and can_broaden:
-        return "broaden_search"
-    if not postings:
-        return "compute_market_stats"  # nothing to extract; the brief reports the gap
+    read = {e.posting_id for e in state.get("skill_extractions", [])}
+    new = [p for p in state.get("fetched_postings", []) if p.id not in read]
+    if not new:
+        return "select_relevant_postings"
     size = config.SKILL_BATCH_SIZE
     return [
         Send("extract_skills_batch", {
             "batch_index": i // size,
             "role": state["request"].role,
-            "postings": postings[i:i + size],
+            "relevance_titles": state["relevance_titles"],
+            "postings": new[i:i + size],
         })
-        for i in range(0, len(postings), size)
+        for i in range(0, len(new), size)
     ]
+
+
+def route_after_selection(state: ScoutState) -> str:
+    """Decision 2: enough on-role postings? If not, broaden (at most twice)."""
+    enough = len(state.get("postings", [])) >= config.MIN_RELEVANT_POSTINGS
+    budget_left = state.get("search_calls_made", 0) < config.MAX_SEARCH_CALLS_PER_RUN
+    can_broaden = state.get("broaden_attempts", 0) < config.MAX_BROADEN_ATTEMPTS and budget_left
+    if not enough and can_broaden:
+        return "broaden_search"
+    return "compute_market_stats"

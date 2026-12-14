@@ -65,7 +65,14 @@ Do NOT list: the employer's name; what the employer builds, sells or is known fo
 "we make semiconductors"), since that describes the company, not the job; duties or tasks ("analyse results",
 "prepare reports"); industries; years of experience. Do not infer skills that are not written. Snippets are
 truncated and often start with company boilerplate, so a short or empty list is normal.
-Set is_relevant = false when the posting is clearly a different occupation from "{role}".
+Set is_relevant = true only when a recruiter hiring a "{role}" would compete for the same candidates: the same
+occupation at any seniority or specialisation, or another title for the same work (e.g. "BI Analyst" or
+"Reporting Analyst" for "Data Analyst"). Set it to false for:
+- a different occupation, even a neighbouring one (e.g. "Data Engineer", "Data Entry Operator", "Business Analyst",
+  "Risk Analyst" for "Data Analyst"), unless the title or snippet shows the job is mainly the work of "{role}";
+- people-management roles that lead this function (manager, director, head of), unless "{role}" is itself one;
+- postings whose title and snippet do not say what the work is.
+Judge every posting given.
 Return one entry per posting_id given, and no other ids."""
 
 BRIEF_SYSTEM = """You write the prose parts of a talent market brief for a recruiter.

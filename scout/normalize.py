@@ -1,4 +1,4 @@
-"""Raw Adzuna dicts -> JobPosting, relevance filter, and duplicate removal."""
+"""Raw Adzuna dicts -> JobPosting, the title rule (fallback relevance check), and duplicate removal."""
 
 import re
 from datetime import datetime
@@ -65,13 +65,25 @@ def dedupe(postings: list[JobPosting]) -> tuple[list[JobPosting], int]:
     were separate openings. So the key is title + employer + description
     fingerprint; location is deliberately not part of it. The earliest is kept.
     """
+    unique, _ = dedupe_with_copies(postings)
+    return unique, len(postings) - len(unique)
+
+
+def dedupe_with_copies(postings: list[JobPosting]) -> tuple[list[JobPosting], dict[str, int]]:
+    """dedupe(), plus how many reposts collapsed into each kept posting (keyed by its id).
+
+    Relevance is judged after deduplication, so the per-posting counts let the
+    repost rate count only the reposts of postings that turn out to be on-role.
+    """
     kept: dict[tuple[str, str, str], JobPosting] = {}
+    copies: dict[str, int] = {}
     for posting in sorted(postings, key=lambda p: p.created):
         key = (_key_text(posting.title), normalize_company(posting.company),
                _key_text(posting.description)[:DESCRIPTION_FINGERPRINT_CHARS])
-        kept.setdefault(key, posting)
-    unique = list(kept.values())
-    return unique, len(postings) - len(unique)
+        first = kept.setdefault(key, posting)
+        if first is not posting:
+            copies[first.id] = copies.get(first.id, 0) + 1
+    return list(kept.values()), copies
 
 
 def normalize_company(name: str) -> str:

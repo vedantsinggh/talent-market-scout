@@ -1,4 +1,4 @@
-"""Graph state. README.md has the field-by-field table.
+"""Graph state. docs/ARCHITECTURE.md has the field-by-field table.
 
 Most fields are overwritten by the node that owns them. Some use reducers:
 - messages: add_messages, so the search loop's AI and tool messages accumulate.
@@ -49,14 +49,17 @@ class ScoutState(TypedDict, total=False):
     attempt_calls: int
     attempt_model_turns: int
     broaden_attempts: int
-    postings: list[JobPosting]
+    fetched_postings: list[JobPosting]  # every unique posting fetched, on-role or not
+    repost_copies: dict[str, int]  # kept posting id -> reposts collapsed into it
+    postings: list[JobPosting]  # on-role postings only; set by select_relevant_postings
     api_total_matches: int
-    duplicates_removed: int
+    duplicates_removed: int  # reposts of on-role postings
     queries_run: list[str]
     live_api_calls: int
     cached_api_calls: int
     search_errors: list[str]
-    collection_notes: list[str]  # rebuilt on each collect, so overwrite
+    relevance_notes: list[str]  # rebuilt on each selection, so overwrite
+    postings_off_role: int
 
     # Analysis and output
     skill_extractions: Annotated[list[PostingSkills], operator.add]
@@ -74,4 +77,5 @@ class SkillBatchInput(TypedDict):
 
     batch_index: int
     role: str
+    relevance_titles: list[str]  # title rule, used only if the LLM call fails
     postings: list[JobPosting]

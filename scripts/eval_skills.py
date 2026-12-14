@@ -76,8 +76,8 @@ def predict(postings: list[dict]) -> dict:
     jobs = [JobPosting(id=p["id"], title=p["title"], company=p["company"] or "", location="",
                        created=now, description=p["description"], redirect_url="", currency="",
                        search_keywords="") for p in postings]
-    result = extract_skills_batch({"batch_index": 0, "role": EVAL_ROLE, "postings": jobs},
-                                  Deps(llm=build_gemini_llm(), search_tool=None))
+    payload = {"batch_index": 0, "role": EVAL_ROLE, "relevance_titles": [EVAL_ROLE], "postings": jobs}
+    result = extract_skills_batch(payload, Deps(llm=build_gemini_llm(), search_tool=None))
     if result.get("skill_fallback_batches"):
         raise SystemExit(f"LLM extraction failed; nothing saved: {result.get('assumptions')}")
     return {"model": result["models_used"][0], "generated": now.isoformat(timespec="seconds"),

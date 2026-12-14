@@ -88,7 +88,8 @@ class JobPosting(BaseModel):
 class PostingSkills(BaseModel):
     posting_id: str
     skills: list[str] = Field(description="Skills written in the posting text, copied as worded.")
-    is_relevant: bool = Field(description="False if the posting is not actually this role.")
+    is_relevant: bool = Field(description="True if the posting is this role or a close variant of it; "
+                                          "false if it is a different occupation.")
 
 
 class BatchSkills(BaseModel):
@@ -149,7 +150,6 @@ class SkillStats(BaseModel):
     ungrounded_dropped: int  # LLM skills not found in the posting text
     employer_name_dropped: int = 0  # skills that were the employer's own name ("dbt" at "dbt Labs")
     fallback_batches: int  # batches handled by dictionary matching after LLM failure
-    llm_marked_irrelevant: int
 
 
 class RemoteStats(BaseModel):
@@ -257,6 +257,8 @@ class RunNotes(BaseModel):
     live_api_calls: int
     cached_api_calls: int
     matched_total: int
+    postings_fetched: int = 0  # unique postings fetched, before the on-role check
+    postings_off_role: int = 0  # fetched postings the LLM judged a different role
     postings_analysed: int
     duplicates_removed: int
     broaden_attempts: int
