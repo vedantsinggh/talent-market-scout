@@ -26,6 +26,8 @@ Both required decisions are conditional edges with side-effect-free routers:
 - **Clarify or skip:** `route_after_assessment`.
 - **Enough postings or broaden:** `route_after_selection` counts postings the LLM judged on-role (the title rule decides only if the LLM fails), with up to two deterministic broadening steps (drop seniority and widen the window; then the whole country). Each broaden sends only new postings to the LLM.
 
+What makes it checkable: skill extraction is scored against 30 hand-labelled postings (the model was chosen on that score), every fetched posting and its on-role verdict is saved with the samples, and 32 failure cases each map to a test (103 offline tests). The README's "What it does beyond the minimum" table links each claim to its proof.
+
 Search is a real tool loop: `search_jobs` is a `@tool` bound to the model, `ToolNode` runs its `tool_calls`, and the model sees short summaries to decide whether to page further. Raw postings travel as the tool's artifact and never re-enter the model's context. The graph owns the call budget and stopping rule.
 
 ## Human in the loop

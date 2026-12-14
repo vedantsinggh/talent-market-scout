@@ -4,6 +4,25 @@ A LangGraph agent that turns a hiring request such as "Data Analyst, Bangalore" 
 
 The design rule behind most decisions: **the LLM never produces a number.** Python computes counts, shares and percentiles from the postings. The LLM interprets the request, chooses search queries, extracts skills from ad text, and writes three short prose fields. A check rejects any prose that contains a number not present in the computed facts.
 
+## What it does beyond the minimum
+
+A scout can meet the brief by sending postings to an LLM and printing its answer. This one is built so a recruiter can check every claim, and each item below is backed by a test, a measurement or a sample file.
+
+| What | How | Proof |
+|---|---|---|
+| Numbers cannot be invented | Python computes every count, share and percentile. LLM prose with a number that is not in the computed facts is replaced by a template. | `test_guard_flags_numbers_not_in_facts`, `test_invented_number_in_prose_is_replaced_by_template` |
+| Every insight traces to postings | Each insight lists its posting ids and calculation. `samples/*/postings.json` holds every fetched posting with the LLM's on-role verdict, its raw skills and a link to the ad. | `test_sample_evidence_lists_every_fetched_posting_with_its_verdict`, [samples/](samples/) |
+| Skill extraction is measured, not assumed | 30 hand-labelled postings. Precision/recall rose from 0.67/0.33 to 0.87/0.41 after the fixes the eval found (grounding, employer-name and job-title checks). | `python -m scripts.eval_skills`, [LLM_DESIGN.md](docs/LLM_DESIGN.md#skill-extraction-eval) |
+| The model was chosen by measurement | Four Gemini models were scored on the same eval set; `gemini-3.5-flash` scored highest on precision (0.80) with 0.73 recall. | [LLM_DESIGN.md](docs/LLM_DESIGN.md) |
+| Off-role postings are left out | The LLM reads title and snippet and judges whether each posting is the same occupation; managers and neighbouring roles are left out. In the Bangalore sample 52 of 99 fetched postings were off-role. The title rule takes over if the LLM fails. | `test_decision_two_counts_on_role_postings_and_reads_each_posting_once`, `test_llm_failure_falls_back_to_title_rule_for_relevance` |
+| Two human checkpoints, not one | Clarifying questions with a follow-up round when an answer is vague, then an optional plan review before any API call. Runs resume after a restart with SQLite. | `test_ambiguous_request_pauses_and_resumes_on_same_thread`, `test_vague_answers_stop_after_max_rounds`, `test_paused_run_resumes_after_graph_is_rebuilt_on_same_file` |
+| Real tool calling | `search_jobs` is a `@tool` the model calls; it sees summaries, while raw postings travel as the tool artifact and never return to its context. The graph caps the calls. | `test_postings_arrive_through_model_tool_calls`, `test_tool_calls_trimmed_to_budget` |
+| Thin data is said, not hidden | No salary band from fewer than 5 advertised salaries; Adzuna's predicted salaries are excluded; skills need 3 distinct employers to be recommended; every insight has a confidence tag. | `test_predicted_salaries_excluded_and_counted`, `test_recommendation_leaves_out_skills_from_too_few_employers` |
+| API quota is protected | 24-hour cache, a live-call cap, a budget check shown at plan review, and a cached-data-only mode. | `test_cache_hit_makes_no_http_call`, `test_plan_review_flags_short_budget_and_records_cache_only_choice` |
+| Failures degrade, not crash | Each LLM step retries, then switches to a fallback model, then to a rule. 32 failure cases are mapped to the test that proves each one. | [EDGE_CASES.md](docs/EDGE_CASES.md), `tests/test_failure_paths.py` |
+
+103 offline tests run in about 6 seconds with a fake LLM and mocked HTTP, so they use no API quota.
+
 ## Quick start
 
 Requires Python 3.12+ (developed on 3.14).
