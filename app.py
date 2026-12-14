@@ -20,9 +20,28 @@ import pandas as pd
 import streamlit as st
 from langgraph.types import Command
 
-from scout import config
-from scout.adzuna import live_calls_left
-from scout.graph import build_default_graph, db_path_from_config, make_checkpointer, make_store
+
+def load_hosted_secrets() -> None:
+    """Copy root-level Streamlit secrets into the environment.
+
+    On Streamlit Community Cloud the keys live in st.secrets, not .env, and
+    scout.config reads os.environ at import, so this must run before importing scout.
+    Locally there is usually no secrets.toml, and .env is used as before.
+    """
+    try:
+        secrets = dict(st.secrets)
+    except Exception:  # no secrets.toml: running locally with .env
+        return
+    for key, value in secrets.items():
+        if isinstance(value, (str, int, float, bool)):
+            os.environ.setdefault(key, str(value))
+
+
+load_hosted_secrets()
+
+from scout import config  # noqa: E402  (needs the secrets above)
+from scout.adzuna import live_calls_left  # noqa: E402
+from scout.graph import build_default_graph, db_path_from_config, make_checkpointer, make_store  # noqa: E402
 
 NODE_LABELS = {
     "load_preferences": "Loaded saved preferences",
