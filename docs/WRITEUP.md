@@ -35,9 +35,9 @@ Search is a real tool loop: `search_jobs` is a `@tool` bound to the model, `Tool
 ## Failure modes
 
 - **Skills are the weakest dimension.** Adzuna returns 500-character snippets, often boilerplate, so skill shares are lower bounds and confidence is capped at Medium. On a 30-posting labelled set, precision/recall went from 0.67/0.33 to 0.87/0.41 after fixes the eval found. Half the snippets name no skill, and the set was used for tuning, so the figures are optimistic.
-- **Pay data is sparse.** 3 of 48 on-role Bangalore postings advertised pay. The brief says so rather than using Adzuna's predicted salaries. Pay periods are inferred by value thresholds.
+- **Pay data is sparse.** 2 of 47 on-role Bangalore postings advertised pay. The brief says so rather than using Adzuna's predicted salaries. Pay periods are inferred by value thresholds.
 - **The outlook is a demand-side proxy** with my own thresholds; the job board shows employer demand, not candidate supply.
-- **Relevance is the LLM's call.** It reads the snippet, so it caught a "Senior Finance Operations Specialist" ad that was really a data analyst role, which a title rule misses. The first prompt also counted engineering managers and directors as engineers; a stricter prompt fixed that, but borderline titles can still flip between runs. Every verdict is in `samples/*/postings.json`. Deduplication can merge genuine openings with identical text.
+- **Relevance is the LLM's call.** It reads the snippet, so it kept a "Consultant - Environmental" ad that was really a data analyst role, which a title rule misses. The first prompt also counted engineering managers and directors as engineers; a stricter prompt fixed that, but borderline titles still flip between runs ("Senior Finance Operations Specialist" did). Every verdict is in `samples/*/postings.json`. Deduplication can merge genuine openings with identical text.
 - **Gemini's free tier** (5 requests/minute, 20/day) forced a client-side rate limiter and a fallback model for every LLM step. Samples use `gemini-3.5-flash` (billing enabled).
 
 ## What's next

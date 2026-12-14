@@ -40,6 +40,33 @@ python -m scripts.eval_skills --predict   # one live LLM call, refreshes eval/sk
 
 - **Persistence:** set `SCOUT_DB_PATH=.cache/scout.sqlite` to keep paused runs and remembered preferences in SQLite across restarts. Leave it empty to keep everything in memory.
 
+## Walkthrough
+
+Screenshots from the Streamlit app (`streamlit run app.py`), taken on 2026-12-14.
+
+**A clear request runs straight through.** "Data Analyst, Bangalore" needs no questions. Only 2 postings advertise pay, so the brief shows no salary band and says why.
+
+![Home screen](docs/screenshots/01-home.png)
+![Brief for Data Analyst, Bangalore](docs/screenshots/02-clear-brief.png)
+
+Every insight links to the postings behind it:
+
+![Evidence postings](docs/screenshots/03-evidence.png)
+
+**An ambiguous request pauses for questions.** "Engineer, Texas" asks which kind of engineer and which city. The options come from the LLM; "Other" and a free-text box let you answer anything.
+
+![Clarifying questions](docs/screenshots/04-ambiguous-questions.png)
+
+With "Let me review the search plan" ticked, the run pauses again before any Adzuna call. You can approve the plan, or edit the titles, location and age.
+
+![Search plan review](docs/screenshots/06-plan-review.png)
+
+![Brief for Software Engineer, Austin](docs/screenshots/05-ambiguous-brief.png)
+
+Run notes record the original request, the questions and answers, every search made, and what was excluded and why:
+
+![Run notes](docs/screenshots/07-run-notes.png)
+
 ## Documentation
 
 | Document | Answers |
@@ -60,8 +87,8 @@ python -m scripts.eval_skills --predict   # one live LLM call, refreshes eval/sk
 - `questions.json`: the questions asked and the answers given.
 - `postings.json`: every fetched posting with the LLM's on-role verdict, its raw skills, and a link to the ad, so each count can be traced to postings.
 
-- `clear_data_analyst_bangalore`: no pause. 202 matched, 99 fetched, 51 judged a different role (data engineers, business analysts, support engineers, analytics managers), 48 analysed. Only 3 of 48 advertise pay, so there is no salary band.
-- `ambiguous_engineer_texas`: paused to ask which kind of engineer and which city, then resumed with "Software engineer" and "Austin". 1,084 matched, 98 fetched, 10 judged a different role (engineering managers and directors, one building-automation engineer), 88 analysed. 72 Adzuna-estimated salaries were excluded; the band rests on 16 advertised salaries.
+- `clear_data_analyst_bangalore`: no pause. 202 matched, 99 fetched, 52 judged a different role (data engineers, business analysts, support engineers, product owners), 47 analysed. Only 2 of 47 advertise pay, so there is no salary band.
+- `ambiguous_engineer_texas`: paused to ask which kind of engineer and which city, then resumed with "Software engineer" and "Austin". 1,077 matched, 98 fetched, 10 judged a different role (engineering managers and leaders, one building-automation engineer), 88 analysed. 71 Adzuna-estimated salaries were excluded; the band (135,000 to 188,000 USD) rests on 17 advertised salaries. Top skills: AI, C++, backend, Linux, Python.
 
 ## Known limitations
 
@@ -104,7 +131,7 @@ scout/
   prompts.py, config.py, render.py, cli.py
 app.py             Streamlit UI
 scripts/           run_samples.py, export_graph.py, eval_skills.py
-tests/             101 offline tests (fake LLM, synthetic postings, mocked HTTP)
+tests/             103 offline tests (fake LLM, synthetic postings, mocked HTTP)
 eval/              labelled skill set and saved predictions
 samples/           two live runs
 docs/              design docs (see Documentation above), WRITEUP.md, graph.png

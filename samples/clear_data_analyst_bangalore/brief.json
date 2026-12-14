@@ -1,25 +1,25 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "summary": "There were 202 postings matched on Adzuna for Data Analyst in Bangalore in the last 30 days, with Business Intelligence mentioned in 5 of 48 postings (10%). Pay data is sparse as only 3 of 48 postings (6%) advertise pay, which is fewer than 5 needed for a range. Additionally, 0 of 48 postings (0%) mention remote, work from home or hybrid work in the title or snippet.",
+  "summary": "Employer demand in Bangalore includes 202 postings matched on Adzuna, where 0 of 47 postings (0%) mention remote, work from home or hybrid work in the title or snippet. Pay data is sparse because only 2 of 47 postings (4%) advertise pay, fewer than 5 needed for a range. Top skills mentioned include Business Intelligence in 6 of 47 postings (13%) and AI in 5 of 47 postings (11%).",
   "insights": [
     {
       "id": "demand_volume",
       "dimension": "demand",
-      "finding": "202 postings matched on Adzuna for Data Analyst in Bangalore (last 30 days); 48 unique relevant postings were analysed after removing 0 duplicates.",
+      "finding": "202 postings matched on Adzuna for Data Analyst in Bangalore (last 30 days); 47 unique relevant postings were analysed after removing 0 duplicates.",
       "confidence": "Medium",
-      "supporting_postings": 48,
+      "supporting_postings": 47,
       "evidence_posting_ids": [
         "5965395340",
         "5966103129",
-        "5967974292",
         "5969568911",
         "5970531286",
         "5970562569",
         "5972370915",
         "5972408749",
         "5972595057",
-        "5973111570"
+        "5973111570",
+        "5974797440"
       ],
       "calculation": "matched = max Adzuna 'count' across queries; analysed = relevant postings after dedupe",
       "assumptions": []
@@ -27,20 +27,20 @@
     {
       "id": "demand_recency",
       "dimension": "demand",
-      "finding": "19 of 48 postings (40%) were posted in the last 7 days; median posting age is 10.1 days.",
+      "finding": "19 of 47 postings (40%) were posted in the last 7 days; median posting age is 10.2 days.",
       "confidence": "Medium",
-      "supporting_postings": 48,
+      "supporting_postings": 47,
       "evidence_posting_ids": [
         "5965395340",
         "5966103129",
-        "5967974292",
         "5969568911",
         "5970531286",
         "5970562569",
         "5972370915",
         "5972408749",
         "5972595057",
-        "5973111570"
+        "5973111570",
+        "5974797440"
       ],
       "calculation": "age = generation time - 'created'; share with age <= 7 days",
       "assumptions": []
@@ -48,7 +48,7 @@
     {
       "id": "demand_employers",
       "dimension": "demand",
-      "finding": "Top hiring employers: Eurofins GSC IT DC (3), Magna International, Inc (2), Smiths Detection (2), Euromonitor (2), Target (2); 41 distinct employers in total.",
+      "finding": "Top hiring employers: Eurofins GSC IT DC (3), Magna International, Inc (2), Smiths Detection (2), Euromonitor (2), Target (2); 40 distinct employers in total.",
       "confidence": "Medium",
       "supporting_postings": 11,
       "evidence_posting_ids": [
@@ -69,11 +69,10 @@
     {
       "id": "pay_range",
       "dimension": "compensation",
-      "finding": "Only 3 of 48 postings (6%) advertise pay, fewer than 5 needed for a range.",
+      "finding": "Only 2 of 47 postings (4%) advertise pay, fewer than 5 needed for a range.",
       "confidence": "Low",
-      "supporting_postings": 3,
+      "supporting_postings": 2,
       "evidence_posting_ids": [
-        "5967974292",
         "5987233012",
         "5997996462"
       ],
@@ -83,14 +82,15 @@
     {
       "id": "skill_1",
       "dimension": "skills",
-      "finding": "Business Intelligence is mentioned in 5 of 48 postings (10%) from 4 employers.",
+      "finding": "Business Intelligence is mentioned in 6 of 47 postings (13%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 5,
+      "supporting_postings": 6,
       "evidence_posting_ids": [
         "5982300432",
-        "5984919007",
         "5988869388",
         "5988869393",
+        "6001461608",
+        "6002218969",
         "6002220974"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
@@ -101,12 +101,13 @@
     {
       "id": "skill_2",
       "dimension": "skills",
-      "finding": "AI is mentioned in 4 of 48 postings (8%) from 3 employers.",
+      "finding": "AI is mentioned in 5 of 47 postings (11%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 4,
+      "supporting_postings": 5,
       "evidence_posting_ids": [
         "5965395340",
         "5973111570",
+        "5985833675",
         "5988869388",
         "5988869393"
       ],
@@ -118,14 +119,14 @@
     {
       "id": "skill_3",
       "dimension": "skills",
-      "finding": "data analytics is mentioned in 4 of 48 postings (8%) from 3 employers.",
+      "finding": "analytics is mentioned in 4 of 47 postings (8%) from 4 employers.",
       "confidence": "Low",
       "supporting_postings": 4,
       "evidence_posting_ids": [
-        "5986177203",
-        "5988869388",
-        "5988869393",
-        "6000805227"
+        "5994272064",
+        "5996255177",
+        "5996767200",
+        "5996926719"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -135,13 +136,14 @@
     {
       "id": "skill_4",
       "dimension": "skills",
-      "finding": "analytics is mentioned in 3 of 48 postings (6%) from 3 employers.",
+      "finding": "Data Visualization is mentioned in 4 of 47 postings (8%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 3,
+      "supporting_postings": 4,
       "evidence_posting_ids": [
-        "5982300432",
-        "5996255177",
-        "5996767200"
+        "5983333533",
+        "5986479610",
+        "5996767200",
+        "5997996462"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -151,13 +153,14 @@
     {
       "id": "skill_5",
       "dimension": "skills",
-      "finding": "Data Science is mentioned in 3 of 48 postings (6%) from 3 employers.",
+      "finding": "reporting is mentioned in 4 of 47 postings (8%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 3,
+      "supporting_postings": 4,
       "evidence_posting_ids": [
-        "5975254354",
-        "5985833675",
-        "5996252513"
+        "5996255177",
+        "5996767200",
+        "5996926719",
+        "6002207421"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -167,7 +170,7 @@
     {
       "id": "remote_share",
       "dimension": "work_mode",
-      "finding": "0 of 48 postings (0%) mention remote, work from home or hybrid work in the title or snippet.",
+      "finding": "0 of 47 postings (0%) mention remote, work from home or hybrid work in the title or snippet.",
       "confidence": "Medium",
       "supporting_postings": 0,
       "evidence_posting_ids": [],
@@ -183,22 +186,22 @@
     "top_skills": [
       "Business Intelligence",
       "AI",
-      "data analytics",
       "analytics",
-      "Data Science"
+      "Data Visualization",
+      "reporting"
     ],
     "notes": [
-      "No salary band: only 3 postings advertise pay.",
-      "27 of 48 postings name any skill in their 500-character Adzuna snippet; skill shares are lower bounds."
+      "No salary band: only 2 postings advertise pay.",
+      "30 of 47 postings name any skill in their 500-character Adzuna snippet; skill shares are lower bounds."
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "The outlook is rated Competitive (Medium confidence) based on signals of 202 matched postings, 41 distinct employers, and a repost rate 0%.",
+    "reason": "The market outlook is Competitive (Medium confidence) based on 202 matched postings across 40 distinct employers with a repost rate 0%.",
     "confidence": "Medium",
     "signals": {
       "matched_total": 202,
-      "distinct_employers": 41,
+      "distinct_employers": 40,
       "repost_rate": 0.0,
       "seniority": "any"
     }
@@ -217,15 +220,15 @@
     "search_plan": {
       "title_variants": [
         "Data Analyst",
-        "Business Data Analyst",
+        "Business Intelligence Analyst",
         "BI Analyst",
-        "Product Data Analyst"
+        "Analytics Engineer"
       ],
       "country_code": "in",
       "location": "Bangalore",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "Targeting standard Data Analyst titles and common variations like Business Data Analyst and BI Analyst in Bangalore.",
+      "rationale": "Focusing on standard Data Analyst job titles and common variants in Bangalore's tech hub to capture relevant analytics positions across employers.",
       "work_mode": "any"
     },
     "plan_feedback": null,
@@ -237,17 +240,17 @@
     "cached_api_calls": 2,
     "matched_total": 202,
     "postings_fetched": 99,
-    "postings_off_role": 51,
-    "postings_analysed": 48,
+    "postings_off_role": 52,
+    "postings_analysed": 47,
     "duplicates_removed": 0,
     "broaden_attempts": 0,
     "insufficient_evidence": false,
     "errors": [],
     "assumptions": [
-      "Assuming any seniority level.",
-      "Assuming any work mode (onsite, remote, or hybrid).",
+      "Assumed seniority is any.",
+      "Assumed work mode is any.",
       "2 LLM-extracted skills were dropped because their wording was not in the posting text.",
-      "51 of 99 fetched postings were judged a different role and left out (e.g. Support Engineer III, AMC, Ad-Tech Solutions; Senior Data Engineering; Product Owner II (EMEA Shift)- Technology Solutions - SIO, Bengaluru; Support Engineer, Merchant Support, Amazon Supply Chain Services)."
+      "52 of 99 fetched postings were judged a different role and left out (e.g. Support Engineer III, AMC, Ad-Tech Solutions; Business Analyst Data Analyst JobID JC0015828; Senior Data Engineering; Product Owner II (EMEA Shift)- Technology Solutions - SIO, Bengaluru)."
     ],
     "models_used": [
       "gemini-3.5-flash"
@@ -260,11 +263,11 @@
       "fallback_calls": 0,
       "failed_calls": 0,
       "calls_without_token_usage": 0,
-      "input_tokens": 15852,
-      "output_tokens": 17877,
-      "seconds": 90.823
+      "input_tokens": 15966,
+      "output_tokens": 22737,
+      "seconds": 123.109
     },
     "data_source": "The Adzuna API (https://developer.adzuna.com)",
-    "generated_at": "2026-12-14T10:20:10.682884Z"
+    "generated_at": "2026-12-14T13:19:00.439276Z"
   }
 }

@@ -40,8 +40,12 @@ Every call, failed or not, is recorded as an `LLMCall`: purpose, model, attempt,
 The on-role verdict was checked against the samples by comparing it with the title rule, posting by posting (`samples/*/postings.json`).
 
 - **The first prompt was too lenient.** It asked only whether a posting was "a different occupation", and counted "Director, Software Engineering" and six other engineering managers as Software Engineers, and analytics managers as Data Analysts. Their pay would have skewed the salary band. The prompt now asks whether a recruiter would compete for the same candidates, and names people-management roles and neighbouring occupations as off-role.
-- **With the stricter prompt the verdicts beat the title rule where they disagree.** "Senior Finance Operations Specialist" and "Consultant - Environmental" were kept; their snippets advertise a Senior Data Analyst and an Environmental Data Analyst. "Software Engineer Analyst" (a building-automation role) and "Data Operation Analyst" (data-pipeline work) were dropped. The title rule gets all four wrong.
-- **Borderline calls remain.** "Data Management Analyst" and "Analyst-Data Science" were judged off-role for "Data Analyst"; a reviewer could argue either way. There is no labelled relevance set yet, so these observations are not a measured accuracy.
+- **With the stricter prompt the verdicts beat the title rule where they disagree.** "Consultant - Environmental" was kept; its snippet advertises an Environmental Data Analyst. "Software Engineer Analyst" (a building-automation role) and "Data Operation Analyst" (data-pipeline work) were dropped. The title rule gets all three wrong.
+- **Verdicts are not fully stable.** "Senior Finance Operations Specialist", whose snippet advertises a Senior Data Analyst, was kept in one run and dropped when the samples were regenerated later the same day with the same prompt. "Data Management Analyst" and "Analyst-Data Science" were judged off-role for "Data Analyst"; a reviewer could argue either way. There is no labelled relevance set yet, so these observations are not a measured accuracy.
+
+## Job titles returned as skills
+
+The first `gemini-3.5-flash` samples listed "Software Engineer", "Senior Software Engineer" and "Staff Software Engineer" among the top skills for Software Engineer, because those words are in the snippets and so pass the grounding check. The prompt now says not to list job titles, and `scout.skills.is_job_title` drops any skill whose last word is an occupation noun ("engineer", "analyst", "developer", "manager", ...). "Backend" or "Data Analytics" are kept. The drop count is in `SkillStats.job_title_dropped` and a run note. The 30-posting skill eval is unchanged by this check.
 
 ## Rate limiting
 

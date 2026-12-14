@@ -45,6 +45,7 @@ Live calls on 2026-12-12 showed:
 2. **Grounding:** a proposed skill is kept only if its wording, or an alias of its canonical form, appears as a whole phrase in that posting's title or snippet. The number dropped is reported.
 3. **Canonicalisation:** exact alias match first ("postgres" becomes PostgreSQL). Otherwise, the longest known alias contained in the phrase ("SQL queries" becomes SQL, "Power BI Development" becomes Power BI). Unknown skills are counted case-insensitively.
 4. **Employer name:** a grounded skill that is the employer's own name ("dbt" at "dbt Labs") is dropped and counted. The skill eval found this error.
+   **Job title:** a grounded skill whose last word is an occupation noun ("Senior Software Engineer", "Data Analyst") is dropped and counted. The first Software Engineer sample found this error.
 5. Each canonical skill counts once per posting.
 6. **Recommendation floor:** the brief's "lead the job description with" list takes only skills named by at least 3 distinct employers. Three is the smallest count that isn't one employer's template plus one coincidence. A thinner list is stated, not padded.
 

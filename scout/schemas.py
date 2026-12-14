@@ -149,6 +149,7 @@ class SkillStats(BaseModel):
     postings_with_skills: int
     ungrounded_dropped: int  # LLM skills not found in the posting text
     employer_name_dropped: int = 0  # skills that were the employer's own name ("dbt" at "dbt Labs")
+    job_title_dropped: int = 0  # job titles returned as skills ("Senior Software Engineer")
     fallback_batches: int  # batches handled by dictionary matching after LLM failure
 
 

@@ -93,4 +93,7 @@ def compute_market_stats_node(state: ScoutState, deps: Deps) -> dict:
     if stats.skills.ungrounded_dropped:
         notes.append(f"{stats.skills.ungrounded_dropped} LLM-extracted skills were dropped because "
                      f"their wording was not in the posting text.")
+    if stats.skills.job_title_dropped:
+        notes.append(f"{stats.skills.job_title_dropped} LLM-extracted skills were job titles "
+                     f"(e.g. \"Senior Software Engineer\") and were dropped.")
     return {"stats": stats, "assumptions": notes}

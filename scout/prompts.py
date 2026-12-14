@@ -63,8 +63,9 @@ Include skills named in the job title ("Backend", "iOS", "Embedded") and domain 
 candidate must apply ("IFRS 9", "GAAP", "HIPAA compliance").
 Do NOT list: the employer's name; what the employer builds, sells or is known for ("our AI platform",
 "we make semiconductors"), since that describes the company, not the job; duties or tasks ("analyse results",
-"prepare reports"); industries; years of experience. Do not infer skills that are not written. Snippets are
-truncated and often start with company boilerplate, so a short or empty list is normal.
+"prepare reports"); job titles ("Senior Software Engineer", "Data Analyst"); industries; years of experience.
+Do not infer skills that are not written. Snippets are truncated and often start with company boilerplate,
+so a short or empty list is normal.
 Set is_relevant = true only when a recruiter hiring a "{role}" would compete for the same candidates: the same
 occupation at any seniority or specialisation, or another title for the same work (e.g. "BI Analyst" or
 "Reporting Analyst" for "Data Analyst"). Set it to false for:

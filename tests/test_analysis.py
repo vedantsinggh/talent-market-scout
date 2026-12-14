@@ -223,3 +223,22 @@ def test_skill_that_is_the_employers_name_is_dropped():
                                     fallback_batches=0)
     assert [s.skill for s in stats.top] == ["Python"]
     assert stats.employer_name_dropped == 1
+
+
+def test_job_title_returned_as_skill_is_dropped():
+    title = "Senior Software Engineer, Backend"
+    text = "Staff Software Engineer working in C++ and Backend services."
+    assert check_skill("Senior Software Engineer", title, text, "Acme") == ("job_title", "Senior Software Engineer")
+    assert check_skill("Staff Software Engineer", title, text, "Acme")[0] == "job_title"
+    assert check_skill("Backend", title, text, "Acme") == ("kept", "Backend")
+    assert check_skill("C++", title, text, "Acme")[0] == "kept"
+    p = posting(1, title=title, description=text)
+    extraction = PostingSkills(posting_id=p.id, skills=["Senior Software Engineer", "C++"], is_relevant=True)
+    stats = analysis.compute_skills([p], [extraction], fallback_batches=0)
+    assert [s.skill for s in stats.top] == ["C++"]
+    assert stats.job_title_dropped == 1
+
+
+def test_data_analytics_is_a_skill_not_a_title():
+    assert check_skill("Data Analytics", "Data Analyst", "Data Analytics and SQL.", "Acme")[0] == "kept"
+    assert check_skill("Data Analyst", "Data Analyst", "Data Analytics and SQL.", "Acme")[0] == "job_title"

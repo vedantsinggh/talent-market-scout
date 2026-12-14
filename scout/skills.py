@@ -3,7 +3,8 @@
 The LLM proposes skill strings per posting. Python then:
 1. keeps a skill only if its wording (or a known alias) appears in that posting's
    title or snippet, which removes hallucinated skills;
-2. drops a skill that is the employer's own name ('dbt' at 'dbt Labs');
+2. drops a skill that is the employer's own name ('dbt' at 'dbt Labs'), or a job title
+   ('Senior Software Engineer'), which says who is hired, not what they must know;
 3. maps aliases to one canonical name ('Postgres' -> 'PostgreSQL');
 4. counts each canonical skill once per posting.
 """
@@ -125,8 +126,24 @@ def dictionary_skills(text: str) -> set[str]:
     return found
 
 
+# Last words that make a phrase a job title rather than a skill ("Staff Software Engineer").
+OCCUPATION_NOUNS = {
+    "engineer", "engineers", "developer", "developers", "analyst", "analysts", "scientist", "scientists",
+    "manager", "managers", "director", "architect", "architects", "specialist", "specialists", "consultant",
+    "consultants", "administrator", "technician", "designer", "designers", "programmer", "programmers",
+    "officer", "intern", "associate", "lead",
+}
+
+
+def is_job_title(skill: str) -> bool:
+    """True for 'Software Engineer' or 'Senior Data Analyst'; false for 'Data Analytics' or 'Backend'."""
+    words = re.findall(r"[a-z0-9+#.]+", skill.lower())
+    return bool(words) and words[-1] in OCCUPATION_NOUNS
+
+
 def check_skill(raw_skill: str, title: str, description: str, company: str) -> tuple[str, str]:
-    """The pipeline's checks on one LLM-proposed skill: ('kept' | 'ungrounded' | 'employer_name', canonical name).
+    """The pipeline's checks on one LLM-proposed skill:
+    ('kept' | 'ungrounded' | 'employer_name' | 'job_title', canonical name).
 
     Shared by scout.analysis and scripts/eval_skills.py so the eval scores what the brief counts.
     """
@@ -135,4 +152,6 @@ def check_skill(raw_skill: str, title: str, description: str, company: str) -> t
     name = canonicalize(raw_skill)
     if company and (mentions(company, name) or mentions(company, raw_skill.strip())):
         return "employer_name", name
+    if is_job_title(name):
+        return "job_title", name
     return "kept", name

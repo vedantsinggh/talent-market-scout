@@ -38,8 +38,7 @@
     "llm_on_role": false,
     "llm_skills_raw": [
       "Amazon Marketing Cloud",
-      "AMC",
-      "analytics"
+      "AMC"
     ]
   },
   {
@@ -59,7 +58,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Planview"
+      "Planview Platform"
     ]
   },
   {
@@ -80,8 +79,7 @@
     "llm_on_role": false,
     "llm_skills_raw": [
       "Amazon Marketing Cloud",
-      "AMC",
-      "analytics"
+      "AMC"
     ]
   },
   {
@@ -98,11 +96,11 @@
     "salary_is_predicted": false,
     "currency": "INR",
     "search_keywords": "Data Analyst",
-    "analysed": true,
-    "llm_on_role": true,
+    "analysed": false,
+    "llm_on_role": false,
     "llm_skills_raw": [
       "Azure cloud technologies",
-      "Azure cloud services"
+      "Azure"
     ]
   },
   {
@@ -123,7 +121,8 @@
     "llm_on_role": false,
     "llm_skills_raw": [
       "data pipelines",
-      "analytics solutions"
+      "analytics solutions",
+      "time-series data"
     ]
   },
   {
@@ -254,8 +253,8 @@
     "llm_on_role": false,
     "llm_skills_raw": [
       "ETL",
-      "AWS infrastructure-as-code",
-      "AWS"
+      "AWS",
+      "infrastructure-as-code"
     ]
   },
   {
@@ -338,6 +337,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
+      "master data",
       "relational databases"
     ]
   },
@@ -358,6 +358,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
+      "Data Quality",
       "SAP",
       "Databricks"
     ]
@@ -416,7 +417,11 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "dashboards",
+      "reporting solutions",
+      "KPI definitions"
+    ]
   },
   {
     "id": "5974351528",
@@ -434,7 +439,11 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "dashboards",
+      "reporting solutions",
+      "KPI definitions"
+    ]
   },
   {
     "id": "5974797440",
@@ -452,7 +461,9 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Business Intel"
+    ]
   },
   {
     "id": "5975254354",
@@ -471,8 +482,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "blockchain research",
-      "data analysis",
+      "Blockchain",
+      "reference data",
       "Data Science",
       "automation"
     ]
@@ -495,11 +506,8 @@
     "llm_on_role": false,
     "llm_skills_raw": [
       "Problem Formulation",
-      "OKR Validation",
       "Data Wrangling",
       "Data Storytelling",
-      "Insight Generation",
-      "Problem Solving",
       "Excel VBA",
       "Design Thinking",
       "Data Literacy"
@@ -521,7 +529,11 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Data Management",
+      "regulatory reporting",
+      "data quality"
+    ]
   },
   {
     "id": "5978645684",
@@ -540,7 +552,8 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "CSPO"
+      "CSPO",
+      "Product Management"
     ]
   },
   {
@@ -580,10 +593,9 @@
     "llm_skills_raw": [
       "enterprise data warehousing",
       "Data Profiling",
-      "Validation",
       "Mapping",
       "SQL",
-      "Lineage",
+      "Data Lineage",
       "source to target mapping",
       "US Regulatory reporting",
       "EDW"
@@ -628,8 +640,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Business Intelligence",
-      "analytics"
+      "Business Intelligence"
     ]
   },
   {
@@ -651,8 +662,7 @@
     "llm_skills_raw": [
       "Azure Logic Apps",
       "Oracle EBS",
-      "Fusion",
-      "ERP"
+      "Oracle Fusion"
     ]
   },
   {
@@ -761,8 +771,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "BI",
-      "reporting tools",
+      "BI/reporting tools",
       "data warehousing"
     ]
   },
@@ -783,11 +792,9 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Data Science",
-      "AI Engineering",
+      "AI",
       "descriptive analytics",
-      "predictive analytics",
-      "AI-enabled analytics"
+      "predictive analytics"
     ]
   },
   {
@@ -824,9 +831,7 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "data analytics"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5986479610",
@@ -846,9 +851,7 @@
     "llm_on_role": true,
     "llm_skills_raw": [
       "Data Visualization",
-      "problem framing",
-      "data modeling",
-      "experience design"
+      "data modeling"
     ]
   },
   {
@@ -870,10 +873,11 @@
     "llm_skills_raw": [
       "Expected Credit Loss (ECL)",
       "Ind AS 109",
-      "staging",
       "PD",
       "LGD",
       "EAD",
+      "ECL",
+      "portfolio reports",
       "vintage curves",
       "roll rates",
       "delinquency buckets",
@@ -915,9 +919,7 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": [
-      "Data Science"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5987462482",
@@ -954,9 +956,8 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "governance",
-      "architecture",
       "data quality",
+      "governance",
       "reporting",
       "analytics"
     ]
@@ -999,9 +1000,7 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": [
-      "Data Governance"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5988869393",
@@ -1091,9 +1090,7 @@
     "llm_on_role": false,
     "llm_skills_raw": [
       "Finance",
-      "BI solutions",
-      "Business Intelligence",
-      "Data Engineering"
+      "BI"
     ]
   },
   {
@@ -1155,6 +1152,7 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
+      "AWS Databricks",
       "AWS",
       "Databricks",
       "data pipelines"
@@ -1181,10 +1179,8 @@
       "CDQ",
       "Informatica IDMC Cloud Data Integration (CDI)",
       "Cloud Data Quality (CDQ)",
-      "mappings",
-      "taskflows",
-      "synchronization tasks",
       "data quality rules",
+      "data pipelines",
       "data profiling",
       "cleansing",
       "standardization",
@@ -1307,7 +1303,7 @@
       "Master Data Management (MDM)",
       "ERP Cloud",
       "Product Portfolio View (PPV)",
-      "enterprise reporting",
+      "reporting",
       "Hyperscaler product mapping",
       "Product Lifecycle Management (PLM)"
     ]
@@ -1328,9 +1324,7 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Finance"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5991347456",
@@ -1350,10 +1344,6 @@
     "llm_on_role": true,
     "llm_skills_raw": [
       "GIS",
-      "Site Investigation & Remediation",
-      "contaminated-site investigation",
-      "groundwater monitoring",
-      "remediation",
       "environmental data management"
     ]
   },
@@ -1413,8 +1403,6 @@
       "Python",
       "SQL",
       "ETL/ELT",
-      "databases",
-      "cloud platforms",
       "data cleansing",
       "validation",
       "quality checks",
@@ -1438,7 +1426,9 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Voice"
+    ]
   },
   {
     "id": "5994272064",
@@ -1457,7 +1447,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "DATA & INSIGHTS"
+      "analytics"
     ]
   },
   {
@@ -1482,7 +1472,6 @@
       "SQL",
       "pipeline orchestration",
       "data quality",
-      "analytics",
       "BI"
     ]
   },
@@ -1539,6 +1528,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
+      "programmatic",
       "Data science"
     ]
   },
@@ -1603,9 +1593,7 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": [
-      "Data Management"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5996474932",
@@ -1649,8 +1637,9 @@
       "Power BI",
       "data modelling",
       "analytics",
-      "data engineering concepts",
-      "Power BI dashboards"
+      "data engineering",
+      "dashboards",
+      "reporting"
     ]
   },
   {
@@ -1670,12 +1659,13 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "Azure Databricks",
+      "Azure",
+      "Databricks",
       "PySpark",
       "Python",
-      "Azure cloud services",
-      "Databricks",
-      "ETL ELT pipelines"
+      "Azure Databricks",
+      "ETL",
+      "ELT"
     ]
   },
   {
@@ -1692,8 +1682,8 @@
     "salary_is_predicted": false,
     "currency": "INR",
     "search_keywords": "Data Analyst",
-    "analysed": false,
-    "llm_on_role": false,
+    "analysed": true,
+    "llm_on_role": true,
     "llm_skills_raw": [
       "Portfolio Governance",
       "Process Compliance",
@@ -1721,7 +1711,11 @@
       "Microsoft Sql Server DQS",
       "Python",
       "Azure Data Factory",
-      "Azure Databricks"
+      "Azure Databricks",
+      "analytics",
+      "reporting",
+      "data integration",
+      "data pipelines"
     ]
   },
   {
@@ -1740,7 +1734,10 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "data pipelines",
+      "dashboards"
+    ]
   },
   {
     "id": "5998119869",
@@ -1759,6 +1756,8 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
+      "geospatial data",
+      "data pipelines",
       "GIS tools",
       "Python",
       "PySpark",
@@ -1800,8 +1799,8 @@
     "salary_is_predicted": false,
     "currency": "INR",
     "search_keywords": "Data Analyst",
-    "analysed": true,
-    "llm_on_role": true,
+    "analysed": false,
+    "llm_on_role": false,
     "llm_skills_raw": []
   },
   {
@@ -1861,11 +1860,13 @@
       "Credit Risk",
       "Data Analytics",
       "Automation",
+      "regulatory reporting",
       "SQL",
       "PL/SQL",
       "Python",
       "SAS",
       "PySpark",
+      "cloud-based data platforms",
       "data modeling"
     ]
   },
@@ -1923,7 +1924,11 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "private equity",
+      "private credit",
+      "real estate"
+    ]
   },
   {
     "id": "6001449747",
@@ -1941,7 +1946,9 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Data & AI"
+    ]
   },
   {
     "id": "6001461608",
@@ -1959,7 +1966,9 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Business Intelligence"
+    ]
   },
   {
     "id": "6002207421",
@@ -1978,7 +1987,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Planview Platform"
+      "Planview Platform",
+      "Reporting"
     ]
   },
   {
@@ -2017,7 +2027,9 @@
     "search_keywords": "Data Analyst",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Business Intelligence"
+    ]
   },
   {
     "id": "6002220781",
@@ -2036,6 +2048,10 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
+      "Enterprise Data & Analytics",
+      "Cloud Data & Analytics",
+      "Platform Engineering",
+      "Data Operations",
       "Microsoft Azure"
     ]
   },
@@ -2056,6 +2072,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
+      "Data Analytics",
       "business intelligence",
       "advanced analytics"
     ]
@@ -2076,6 +2093,8 @@
     "search_keywords": "Data Analyst",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "AI"
+    ]
   }
 ]

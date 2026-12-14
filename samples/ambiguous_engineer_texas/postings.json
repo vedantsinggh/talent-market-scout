@@ -15,9 +15,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5967573444",
@@ -35,9 +33,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Sr Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5968756436",
@@ -56,8 +52,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Software Engineer",
-      "Full-Stack Software Engineer"
+      "Full-Stack"
     ]
   },
   {
@@ -77,10 +72,9 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Networking Software Engineer",
+      "Networking",
       "Android",
-      "Linux",
-      "OS"
+      "Linux"
     ]
   },
   {
@@ -100,8 +94,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Embedded Software Engineer",
-      "Robotics"
+      "Embedded",
+      "robotics"
     ]
   },
   {
@@ -110,7 +104,7 @@
     "company": "eBay",
     "location": "Austin, Travis County",
     "created": "2026-11-19T10:09:26Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5971788515?se=gF77pqf38RGMJZOW6Oud0A&utm_medium=api&utm_source=df36632d&v=D7AFA68BCA52F53493773F2AB32069CDD18C741E",
+    "redirect_url": "https://www.adzuna.com/land/ad/5971788515?se=HiGv9sD38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=D7AFA68BCA52F53493773F2AB32069CDD18C741E",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 118800.0,
@@ -120,9 +114,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Sr Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5972747551",
@@ -141,7 +133,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Staff Software Engineer"
+      "AI"
     ]
   },
   {
@@ -161,7 +153,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Software Engineer"
+      "battery data analytics"
     ]
   },
   {
@@ -181,10 +173,12 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Software Engineer 3",
+      "backend",
       "Ruby",
       "Rails",
       "GraphQL",
+      "backend engineering",
+      "front-end",
       "JavaScript",
       "React"
     ]
@@ -195,7 +189,7 @@
     "company": "Jobot",
     "location": "Austin, Travis County",
     "created": "2026-11-23T03:56:45Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5975947797?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB",
+    "redirect_url": "https://www.adzuna.com/land/ad/5975947797?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 120000.0,
@@ -206,8 +200,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Software Engineer",
-      "TypeScript Developer"
+      "TypeScript",
+      "Full-Stack Architecture"
     ]
   },
   {
@@ -226,30 +220,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Software Engineer 4"
-    ]
-  },
-  {
-    "id": "5977900144",
-    "title": "Full Stack Software Engineer (part-time work from home) - AI Trainer",
-    "company": "DataAnnotation",
-    "location": "Austin, Travis County",
-    "created": "2026-11-25T01:04:13Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5977900144?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=7B37A4C6FD9A9EDC5C5FBCE69428BACB58131F4E",
-    "category": "Part time Jobs",
-    "contract_time": null,
-    "salary_min": 84626.0,
-    "salary_max": 84626.0,
-    "salary_is_predicted": true,
-    "currency": "USD",
-    "search_keywords": "Software Engineer",
-    "analysed": true,
-    "llm_on_role": true,
-    "llm_skills_raw": [
-      "Full Stack Software Engineer",
-      "AI Trainer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5978625867",
@@ -268,7 +239,6 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "Software Engineering",
       "Frontend Platform"
     ]
   },
@@ -289,7 +259,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Software Engineer",
+      "IC design",
       "firmware"
     ]
   },
@@ -310,7 +280,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Software Engineer L2"
+      "AI"
     ]
   },
   {
@@ -330,7 +300,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Staff Software Engineer"
+      "AI security",
+      "AI"
     ]
   },
   {
@@ -339,7 +310,7 @@
     "company": "webAI",
     "location": "Austin, Travis County",
     "created": "2026-11-27T04:02:14Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5980531765?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9",
+    "redirect_url": "https://www.adzuna.com/land/ad/5980531765?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 108518.82,
@@ -350,28 +321,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Software Engineer"
-    ]
-  },
-  {
-    "id": "5981040170",
-    "title": "Security Software Engineer",
-    "company": "Experis",
-    "location": "Austin, Travis County",
-    "created": "2026-11-27T14:19:16Z",
-    "redirect_url": "https://www.adzuna.com/details/5981040170?utm_medium=api&utm_source=df36632d",
-    "category": "IT Jobs",
-    "contract_time": null,
-    "salary_min": 138812.9,
-    "salary_max": 138812.9,
-    "salary_is_predicted": true,
-    "currency": "USD",
-    "search_keywords": "Software Engineer",
-    "analysed": true,
-    "llm_on_role": true,
-    "llm_skills_raw": [
-      "Security Software Engineer",
-      "macOS"
+      "AI"
     ]
   },
   {
@@ -390,9 +340,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5981042458",
@@ -410,9 +358,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Software Engineer I"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5982311045",
@@ -431,7 +377,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Junior Software Engineer",
+      "Artificial intelligence",
       "AI"
     ]
   },
@@ -452,8 +398,9 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Staff Software Engineer",
-      "microservices"
+      "cloud-native",
+      "microservices",
+      "code optimization"
     ]
   },
   {
@@ -462,7 +409,7 @@
     "company": "Procore",
     "location": "Bee Cave, Travis County",
     "created": "2026-11-30T22:48:25Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5983861164?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=0E915A38469B2F13FCC57070AB52C9D2EE30B7DF",
+    "redirect_url": "https://www.adzuna.com/land/ad/5983861164?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=0E915A38469B2F13FCC57070AB52C9D2EE30B7DF",
     "category": "Engineering Jobs",
     "contract_time": "full_time",
     "salary_min": 223762.23,
@@ -473,9 +420,10 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Principal Software Engineer",
       "Ruby",
-      "SaaS",
+      "Web",
+      "Backend",
+      "UI/UX",
       "Micro Front-end"
     ]
   },
@@ -485,7 +433,7 @@
     "company": "Procore",
     "location": "Bee Cave, Travis County",
     "created": "2026-11-30T22:48:48Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5983861431?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=526FDBD496880D831B4C5DF210C01FD9B3377E0A",
+    "redirect_url": "https://www.adzuna.com/land/ad/5983861431?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=526FDBD496880D831B4C5DF210C01FD9B3377E0A",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 222582.08,
@@ -496,7 +444,6 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Principal Software Engineer",
       "Infrastructure Platform",
       "FedRAMP",
       "infrastructure as code"
@@ -508,7 +455,7 @@
     "company": "Procore",
     "location": "Bee Cave, Travis County",
     "created": "2026-11-30T22:49:39Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5983862005?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=C275CC30AA5BAD6F0F8A3EC4C749C433DE1E0F87",
+    "redirect_url": "https://www.adzuna.com/land/ad/5983862005?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=C275CC30AA5BAD6F0F8A3EC4C749C433DE1E0F87",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 202331.12,
@@ -519,9 +466,30 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Software Engineer",
       "AI Platform",
+      "AI agents",
       "AI"
+    ]
+  },
+  {
+    "id": "5984652215",
+    "title": "Software Development Engineer in Test",
+    "company": "Aquent Talent",
+    "location": "Bee Cave, Travis County",
+    "created": "2026-12-01T08:05:40Z",
+    "redirect_url": "https://www.adzuna.com/land/ad/5984652215?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=332B1A6CBECBEE9A47B67913419BA7E4672186D8",
+    "category": "IT Jobs",
+    "contract_time": null,
+    "salary_min": 105000.0,
+    "salary_max": 145000.0,
+    "salary_is_predicted": false,
+    "currency": "USD",
+    "search_keywords": "Software Engineer",
+    "analysed": true,
+    "llm_on_role": true,
+    "llm_skills_raw": [
+      "test automation frameworks",
+      "CI/CD pipelines"
     ]
   },
   {
@@ -541,7 +509,7 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "Software Engineer Manager",
+      "Master Systems Integration",
       "Building Management Systems",
       "BMS"
     ]
@@ -552,7 +520,7 @@
     "company": "Oxford Knight",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-03T08:30:41Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5988076392?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=A47EFB34E7079FFAE32AF0BA36331256885018D6",
+    "redirect_url": "https://www.adzuna.com/land/ad/5988076392?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=A47EFB34E7079FFAE32AF0BA36331256885018D6",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 219693.31,
@@ -563,8 +531,9 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "C++ Software Engineer",
       "C++",
+      "high frequency trading",
+      "automated trading strategies",
       "machine learning"
     ]
   },
@@ -574,7 +543,7 @@
     "company": "dbt Labs",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-03T11:05:44Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5988225894?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=40AC158D593C42797A60AA3CA9BF05CACFA93097",
+    "redirect_url": "https://www.adzuna.com/land/ad/5988225894?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=40AC158D593C42797A60AA3CA9BF05CACFA93097",
     "category": "Engineering Jobs",
     "contract_time": "full_time",
     "salary_min": 98256.67,
@@ -585,7 +554,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Software Engineer"
+      "Orchestration",
+      "AI"
     ]
   },
   {
@@ -605,7 +575,6 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Software Engineer",
       "AI"
     ]
   },
@@ -626,7 +595,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Product Software Engineer"
+      "Product"
     ]
   },
   {
@@ -646,8 +615,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Staff Software Engineer",
-      "Full Stack"
+      "Full Stack",
+      "AI"
     ]
   },
   {
@@ -667,9 +636,11 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "Software Engineer Analyst",
+      "Master Systems Integration",
       "building management systems",
-      "BMS"
+      "BMS",
+      "user interfaces",
+      "control systems"
     ]
   },
   {
@@ -688,9 +659,7 @@
     "search_keywords": "Software Engineer",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": [
-      "Manager Software Engineering"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5989792810",
@@ -708,9 +677,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Senior Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5989972318",
@@ -718,7 +685,7 @@
     "company": "VBEST Software Inc",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-04T15:15:45Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5989972318?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=0EE534083602471584BA0E3749A6D2D221F8DBAE",
+    "redirect_url": "https://www.adzuna.com/land/ad/5989972318?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=0EE534083602471584BA0E3749A6D2D221F8DBAE",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 104948.49,
@@ -729,12 +696,13 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Full Stack Software Engineer",
+      "Full Stack",
       "AI",
       "Java",
       "React",
       "LLMs",
-      "APIs"
+      "APIs",
+      "AI frameworks"
     ]
   },
   {
@@ -743,7 +711,7 @@
     "company": "Oracle Corporation",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-04T15:16:09Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5989973342?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=EFC2A2323786B7266FDF7ED056E9DC8A0D0A0D77",
+    "redirect_url": "https://www.adzuna.com/land/ad/5989973342?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=EFC2A2323786B7266FDF7ED056E9DC8A0D0A0D77",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 169432.31,
@@ -754,7 +722,8 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Principal Platform Software Engineer"
+      "Platform",
+      "observability platform"
     ]
   },
   {
@@ -763,7 +732,7 @@
     "company": "Congensys Corp.",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-04T15:16:59Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5989975507?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=91BA12CB8BF56908C76BBE14509DDDABC0A4688E",
+    "redirect_url": "https://www.adzuna.com/land/ad/5989975507?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=91BA12CB8BF56908C76BBE14509DDDABC0A4688E",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 96039.34,
@@ -774,11 +743,13 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Wireless Software Engineer",
+      "Wireless",
+      "wireless communication systems",
       "4G LTE",
       "5G NR",
-      "3GPP",
-      "C/C++",
+      "3GPP protocol stack",
+      "C",
+      "C++",
       "Python"
     ]
   },
@@ -788,7 +759,7 @@
     "company": "Rapsys Technologies",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-04T15:18:07Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5989978241?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=C4BF270DDF0C38184876F591398B439EE3CED0D8",
+    "redirect_url": "https://www.adzuna.com/land/ad/5989978241?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=C4BF270DDF0C38184876F591398B439EE3CED0D8",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 133212.61,
@@ -799,19 +770,16 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Wireless Software Engineer",
-      "C/C++",
+      "Wireless",
+      "wireless communication systems",
+      "protocol stacks",
+      "C",
+      "C++",
       "Python",
       "Linux",
-      "Layer 1",
-      "PHY",
-      "Layer 2",
-      "MAC",
-      "RLC",
-      "PDCP",
-      "Layer 3",
-      "RRC",
-      "NAS"
+      "Layer 1 (PHY)",
+      "Layer 2 (MAC/RLC/PDCP)",
+      "Layer 3 (RRC/NAS)"
     ]
   },
   {
@@ -820,7 +788,7 @@
     "company": "Oracle Corporation",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-04T19:13:37Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5990067081?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=7018C095B956293E2317F2609264D3D4F4850588",
+    "redirect_url": "https://www.adzuna.com/land/ad/5990067081?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=7018C095B956293E2317F2609264D3D4F4850588",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 153715.64,
@@ -831,8 +799,9 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Application Software Engineer",
-      "NetSuite",
+      "Application",
+      "NetSuite SuiteBilling",
+      "Enterprise Resource Planning",
       "ERP"
     ]
   },
@@ -852,9 +821,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Senior Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5990880841",
@@ -890,7 +857,9 @@
     "search_keywords": "Software Engineer",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "MITRE D3FEND"
+    ]
   },
   {
     "id": "5991300544",
@@ -898,7 +867,7 @@
     "company": "Charles Schwab",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-05T11:12:35Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5991300544?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=01EA821FD4F5CDBABC425E8D96E3AE8419576541",
+    "redirect_url": "https://www.adzuna.com/land/ad/5991300544?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=01EA821FD4F5CDBABC425E8D96E3AE8419576541",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 135461.72,
@@ -910,7 +879,9 @@
     "llm_on_role": true,
     "llm_skills_raw": [
       "Java",
-      "API Security"
+      "API Security",
+      "Identity",
+      "API platforms"
     ]
   },
   {
@@ -985,7 +956,11 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "web apps",
+      "API integrations",
+      "automation scripts"
+    ]
   },
   {
     "id": "5992379691",
@@ -1006,6 +981,8 @@
     "llm_skills_raw": [
       "TypeScript",
       "Python",
+      "web apps",
+      "data-cleaning scripts",
       "CI"
     ]
   },
@@ -1033,7 +1010,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:08:42Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502129?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=354CB57DB135CD2BED195115F74160853AF67241",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502129?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=354CB57DB135CD2BED195115F74160853AF67241",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 176047.38,
@@ -1053,7 +1030,7 @@
     "company": "Qualia",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:01Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502239?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=DE371EC2646B14B89A621D506D840C062346E524",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502239?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=DE371EC2646B14B89A621D506D840C062346E524",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 158043.7,
@@ -1073,7 +1050,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:01Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502250?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=B075FECBF172DF683EFE8580E2ABE7C930079B34",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502250?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=B075FECBF172DF683EFE8580E2ABE7C930079B34",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 105850.22,
@@ -1094,7 +1071,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:02Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502319?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=DD2824A78F59623A601DCBBF4C72ECB26CFEB662",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502319?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=DD2824A78F59623A601DCBBF4C72ECB26CFEB662",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 189373.38,
@@ -1115,7 +1092,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:03Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502328?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=4AC12E959452FCBA8D6283890BF36877E89153B7",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502328?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=4AC12E959452FCBA8D6283890BF36877E89153B7",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 101979.78,
@@ -1127,7 +1104,8 @@
     "llm_on_role": true,
     "llm_skills_raw": [
       "IAM",
-      "Control Plane"
+      "Control Plane",
+      "Platform"
     ]
   },
   {
@@ -1136,7 +1114,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:24Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502432?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=143F062D15A00E37DEAE033D9EA211AF161881F6",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502432?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=143F062D15A00E37DEAE033D9EA211AF161881F6",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 164913.6,
@@ -1158,7 +1136,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:24Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502454?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=99D2D7FFF21737EECED8FF5FFB35EEFB606A74C4",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502454?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=99D2D7FFF21737EECED8FF5FFB35EEFB606A74C4",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 117234.92,
@@ -1179,7 +1157,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:40Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502929?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=CFC48408EA3402BB00CE815EBE30832C75976575",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502929?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=CFC48408EA3402BB00CE815EBE30832C75976575",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 126200.05,
@@ -1202,7 +1180,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:40Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502930?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=A1E9C53351C9B56FA4BD63F782B1AAED74743185",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502930?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=A1E9C53351C9B56FA4BD63F782B1AAED74743185",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 193661.53,
@@ -1222,7 +1200,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:40Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502878?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=4E3022AD0CD6F3F8250A8D6EFB7F10D65D6557B9",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502878?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=4E3022AD0CD6F3F8250A8D6EFB7F10D65D6557B9",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 117713.63,
@@ -1242,7 +1220,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:40Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502921?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=9A7F32B82F8081DB3C7555071562106C78A3BD3D",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502921?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=9A7F32B82F8081DB3C7555071562106C78A3BD3D",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 160510.78,
@@ -1252,7 +1230,9 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "Platform Billing Core"
+    ]
   },
   {
     "id": "5993502915",
@@ -1260,7 +1240,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:40Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502915?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=1965E74F243C9E5847C4F31B1397E8E4A77B62BD",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502915?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=1965E74F243C9E5847C4F31B1397E8E4A77B62BD",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 172202.61,
@@ -1281,7 +1261,7 @@
     "company": "Elastic",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T11:09:41Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993502952?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=93D269F7C53DA35572CB8DA0CDD24A277DA78FBB",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993502952?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=93D269F7C53DA35572CB8DA0CDD24A277DA78FBB",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 162679.22,
@@ -1301,7 +1281,7 @@
     "company": "SIGNin Solutions Inc.",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-07T17:30:41Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5993735106?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=C32B515D653F5867B22031DD6F359542E21D593B",
+    "redirect_url": "https://www.adzuna.com/land/ad/5993735106?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=C32B515D653F5867B22031DD6F359542E21D593B",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 102684.19,
@@ -1326,7 +1306,7 @@
     "company": "Jobot",
     "location": "Austin, Travis County",
     "created": "2026-12-08T05:28:05Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5994422570?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=63B44792F286656440A774E891C2791392ECF23C",
+    "redirect_url": "https://www.adzuna.com/land/ad/5994422570?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=63B44792F286656440A774E891C2791392ECF23C",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 175000.0,
@@ -1350,7 +1330,7 @@
     "company": "Housecall Pro",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-08T11:15:53Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5994772126?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=B14081EA222F3655A8E80195BA2BD0D1AD89608E",
+    "redirect_url": "https://www.adzuna.com/land/ad/5994772126?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=B14081EA222F3655A8E80195BA2BD0D1AD89608E",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 204903.08,
@@ -1368,7 +1348,7 @@
     "company": "Housecall Pro",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-08T11:16:01Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5994772344?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=C11A5FAE4B6AAFF39AF06DC56F21F5CA57700F16",
+    "redirect_url": "https://www.adzuna.com/land/ad/5994772344?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=C11A5FAE4B6AAFF39AF06DC56F21F5CA57700F16",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 178099.8,
@@ -1480,7 +1460,7 @@
     "company": "dbt Labs",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-09T11:10:59Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5996233668?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=3DEFFA7812012CFBA687245655CD15B220ED94EE",
+    "redirect_url": "https://www.adzuna.com/land/ad/5996233668?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=3DEFFA7812012CFBA687245655CD15B220ED94EE",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 137461.94,
@@ -1498,7 +1478,7 @@
     "company": "Charles Schwab",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-09T11:11:24Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5996234281?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=6B23EBF7B3E6CA10ED4D4CC0117ACDF812452A3F",
+    "redirect_url": "https://www.adzuna.com/land/ad/5996234281?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=6B23EBF7B3E6CA10ED4D4CC0117ACDF812452A3F",
     "category": "IT Jobs",
     "contract_time": "full_time",
     "salary_min": 147700.62,
@@ -1536,7 +1516,7 @@
     "company": "IBM",
     "location": "Austin, Travis County",
     "created": "2026-12-09T12:05:44Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5996272946?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=94B383DE8325A9C39CCF333A8B7EE119C0489865",
+    "redirect_url": "https://www.adzuna.com/land/ad/5996272946?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=94B383DE8325A9C39CCF333A8B7EE119C0489865",
     "category": "Engineering Jobs",
     "contract_time": null,
     "salary_min": 131000.0,
@@ -1557,7 +1537,7 @@
     "company": "IBM",
     "location": "Austin, Travis County",
     "created": "2026-12-09T12:05:45Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5996272974?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3",
+    "redirect_url": "https://www.adzuna.com/land/ad/5996272974?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3",
     "category": "Engineering Jobs",
     "contract_time": null,
     "salary_min": 161000.0,
@@ -1644,7 +1624,9 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": []
+    "llm_skills_raw": [
+      "cloud-native software"
+    ]
   },
   {
     "id": "5998107538",
@@ -1663,7 +1645,7 @@
     "analysed": false,
     "llm_on_role": false,
     "llm_skills_raw": [
-      "Software Engineering"
+      "General Ledger"
     ]
   },
   {
@@ -1682,9 +1664,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Senior Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5998267184",
@@ -1702,9 +1682,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Senior Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5998545109",
@@ -1712,7 +1690,7 @@
     "company": "Apex Systems",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-10T17:39:01Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5998545109?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=9F93169D2C364D520E2ED1E51BEB7B9E462D46C0",
+    "redirect_url": "https://www.adzuna.com/land/ad/5998545109?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=9F93169D2C364D520E2ED1E51BEB7B9E462D46C0",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 118645.02,
@@ -1725,9 +1703,9 @@
     "llm_skills_raw": [
       "Java",
       "Google Cloud Platform",
-      "Java-based API development",
+      "API development",
       "cloud-native deployments",
-      "modern access management protocols",
+      "access management protocols",
       "AI-assisted software engineering"
     ]
   },
@@ -1737,7 +1715,7 @@
     "company": "Apex Systems",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-10T17:42:35Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/5998555187?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=744AA0AD3B85667B5DBBE1204EB198EB71ECD8BF",
+    "redirect_url": "https://www.adzuna.com/land/ad/5998555187?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=744AA0AD3B85667B5DBBE1204EB198EB71ECD8BF",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 126806.4,
@@ -1748,7 +1726,9 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Senior Integration Software Engineer",
+      "Integration",
+      "cloud-native",
+      "Enterprise Integration Hub",
       "Google Cloud Platform",
       "event-driven integration"
     ]
@@ -1814,7 +1794,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "cloud-native software"
+      "cloud-native"
     ]
   },
   {
@@ -1833,9 +1813,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Staff Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "5999915980",
@@ -1853,9 +1831,7 @@
     "search_keywords": "Software Engineer",
     "analysed": false,
     "llm_on_role": false,
-    "llm_skills_raw": [
-      "Director, Software Engineering"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "6000390924",
@@ -1863,7 +1839,7 @@
     "company": "Oracle Corporation",
     "location": "Bee Cave, Travis County",
     "created": "2026-12-11T19:42:19Z",
-    "redirect_url": "https://www.adzuna.com/land/ad/6000390924?se=BvUIpaf38RGj6o5JssM-ew&utm_medium=api&utm_source=df36632d&v=610BFEC149054D3406B2FDDEB7682F532A717059",
+    "redirect_url": "https://www.adzuna.com/land/ad/6000390924?se=ojED9cD38RG38oLTgnhQuw&utm_medium=api&utm_source=df36632d&v=610BFEC149054D3406B2FDDEB7682F532A717059",
     "category": "IT Jobs",
     "contract_time": null,
     "salary_min": 215174.66,
@@ -1893,9 +1869,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Staff Software Engineer"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "6001194900",
@@ -1913,10 +1887,7 @@
     "search_keywords": "Software Engineer",
     "analysed": true,
     "llm_on_role": true,
-    "llm_skills_raw": [
-      "Principal Software Engineer",
-      "testing"
-    ]
+    "llm_skills_raw": []
   },
   {
     "id": "6001430944",
@@ -1935,7 +1906,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "SDLC"
+      "SDLC standards"
     ]
   },
   {
@@ -1956,7 +1927,8 @@
     "llm_on_role": true,
     "llm_skills_raw": [
       "SaaS",
-      "AI-native engineering"
+      "AI-native engineering practices",
+      "AI tools"
     ]
   },
   {
@@ -1976,9 +1948,7 @@
     "analysed": true,
     "llm_on_role": true,
     "llm_skills_raw": [
-      "Infrastructure",
-      "cloud-based systems",
-      "on-prem systems"
+      "Infrastructure"
     ]
   },
   {
@@ -2021,7 +1991,31 @@
     "llm_on_role": true,
     "llm_skills_raw": [
       "SaaS",
-      "AI-native engineering"
+      "AI-native engineering practices",
+      "AI tools"
+    ]
+  },
+  {
+    "id": "6003622089",
+    "title": "Software Engineer, Layer1",
+    "company": "Arista Networks",
+    "location": "Austin, Travis County",
+    "created": "2026-12-14T06:35:08Z",
+    "redirect_url": "https://www.adzuna.com/details/6003622089?utm_medium=api&utm_source=df36632d",
+    "category": "IT Jobs",
+    "contract_time": "full_time",
+    "salary_min": 155496.14,
+    "salary_max": 155496.14,
+    "salary_is_predicted": true,
+    "currency": "USD",
+    "search_keywords": "Software Engineer",
+    "analysed": true,
+    "llm_on_role": true,
+    "llm_skills_raw": [
+      "Layer1",
+      "cloud computing",
+      "artificial intelligence",
+      "software-defined networking"
     ]
   }
 ]

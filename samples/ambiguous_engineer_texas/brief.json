@@ -1,12 +1,12 @@
 {
   "role": "Software Engineer",
-  "location": "Austin",
-  "summary": "Demand for Software Engineer in Austin is reflected in 1,084 matched postings, though pay data is sparse with only 18% of analysed postings disclosing pay, yielding a median of 168,250 USD. Top mentioned skills include C++ in 6 of 88 postings (7%) and AI in 5 of 88 postings (6%). Additionally, 9 of 88 postings (10%) mention remote, work from home or hybrid work.",
+  "location": "Austin, TX",
+  "summary": "Demand for Software Engineer roles in Austin, TX is reflected in 1,077 matched postings on Adzuna, with 7 of 88 postings (8%) mentioning remote, work from home or hybrid work. Pay data is sparse as only 17 postings (19% of analysed postings disclose pay), showing a median advertised annual pay of 167,500 USD. Notable skills include AI in 12 of 88 postings (14%) and C++ in 6 of 88 postings (7%).",
   "insights": [
     {
       "id": "demand_volume",
       "dimension": "demand",
-      "finding": "1,084 postings matched on Adzuna for Software Engineer in Austin (last 30 days); 88 unique relevant postings were analysed after removing 2 duplicates.",
+      "finding": "1,077 postings matched on Adzuna for Software Engineer in Austin, TX (last 30 days); 88 unique relevant postings were analysed after removing 2 duplicates.",
       "confidence": "High",
       "supporting_postings": 88,
       "evidence_posting_ids": [
@@ -27,7 +27,7 @@
     {
       "id": "demand_recency",
       "dimension": "demand",
-      "finding": "45 of 88 postings (51%) were posted in the last 7 days; median posting age is 7.0 days.",
+      "finding": "33 of 88 postings (38%) were posted in the last 7 days; median posting age is 7.1 days.",
       "confidence": "High",
       "supporting_postings": 88,
       "evidence_posting_ids": [
@@ -69,9 +69,9 @@
     {
       "id": "pay_range",
       "dimension": "compensation",
-      "finding": "Advertised annual pay: median 168,250 USD, middle 50% 135,000 USD to 191,000 USD, from 16 postings (18% of analysed postings disclose pay).",
+      "finding": "Advertised annual pay: median 167,500 USD, middle 50% 135,000 USD to 188,000 USD, from 17 postings (19% of analysed postings disclose pay).",
       "confidence": "Medium",
-      "supporting_postings": 16,
+      "supporting_postings": 17,
       "evidence_posting_ids": [
         "5967573444",
         "5968756436",
@@ -81,30 +81,31 @@
         "5975947797",
         "5979138571",
         "5982311045",
-        "5989355920",
-        "5994422570"
+        "5984652215",
+        "5989355920"
       ],
       "calculation": "midpoint of salary_min/max per posting, annualised, Tukey outliers removed, quartiles with statistics.quantiles(method='inclusive')",
       "assumptions": [
-        "72 Adzuna-estimated salaries excluded"
+        "71 Adzuna-estimated salaries excluded"
       ]
     },
     {
       "id": "skill_1",
       "dimension": "skills",
-      "finding": "Senior Software Engineer is mentioned in 9 of 88 postings (10%) from 8 employers.",
+      "finding": "AI is mentioned in 12 of 88 postings (14%) from 12 employers.",
       "confidence": "Low",
-      "supporting_postings": 9,
+      "supporting_postings": 12,
       "evidence_posting_ids": [
-        "5973842064",
-        "5978737827",
+        "5972747551",
+        "5979138571",
+        "5980479700",
+        "5980531765",
+        "5982311045",
         "5983862005",
         "5988225894",
         "5988241029",
-        "5989792810",
-        "5990606140",
-        "5998111919",
-        "5998267184"
+        "5989355920",
+        "5989972318"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -133,16 +134,14 @@
     {
       "id": "skill_3",
       "dimension": "skills",
-      "finding": "Staff Software Engineer is mentioned in 6 of 88 postings (7%) from 6 employers.",
+      "finding": "backend is mentioned in 4 of 88 postings (4%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 6,
+      "supporting_postings": 4,
       "evidence_posting_ids": [
-        "5972747551",
-        "5980479700",
-        "5982462299",
-        "5989355920",
-        "5999600918",
-        "6000995570"
+        "5974777505",
+        "5983861164",
+        "5995633171",
+        "5997015107"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -152,15 +151,14 @@
     {
       "id": "skill_4",
       "dimension": "skills",
-      "finding": "AI is mentioned in 5 of 88 postings (6%) from 5 employers.",
+      "finding": "Linux is mentioned in 4 of 88 postings (4%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 5,
+      "supporting_postings": 4,
       "evidence_posting_ids": [
-        "5982311045",
-        "5983862005",
-        "5988241029",
-        "5989972318",
-        "5995633171"
+        "5969231065",
+        "5989978241",
+        "5993735106",
+        "5994422570"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -170,15 +168,14 @@
     {
       "id": "skill_5",
       "dimension": "skills",
-      "finding": "Software Engineer is mentioned in 5 of 88 postings (6%) from 5 employers.",
+      "finding": "Python is mentioned in 4 of 88 postings (4%) from 4 employers.",
       "confidence": "Low",
-      "supporting_postings": 5,
+      "supporting_postings": 4,
       "evidence_posting_ids": [
-        "5966895741",
-        "5968756436",
-        "5975947797",
-        "5980531765",
-        "5981041302"
+        "5989975507",
+        "5989978241",
+        "5992379691",
+        "5993735106"
       ],
       "calculation": "postings whose title or snippet mentions the skill (aliases merged), counted once each; ranked by distinct employers, then postings",
       "assumptions": [
@@ -188,14 +185,12 @@
     {
       "id": "remote_share",
       "dimension": "work_mode",
-      "finding": "9 of 88 postings (10%) mention remote, work from home or hybrid work in the title or snippet.",
+      "finding": "7 of 88 postings (8%) mention remote, work from home or hybrid work in the title or snippet.",
       "confidence": "Medium",
-      "supporting_postings": 9,
+      "supporting_postings": 7,
       "evidence_posting_ids": [
         "5967573444",
         "5973842064",
-        "5977900144",
-        "5981040170",
         "5992379177",
         "5992379691",
         "5995404997",
@@ -214,27 +209,27 @@
       "currency": "USD",
       "period": "annual",
       "low": 135000.0,
-      "high": 191000.0,
-      "basis": "middle 50% of 16 advertised salaries"
+      "high": 188000.0,
+      "basis": "middle 50% of 17 advertised salaries"
     },
     "top_skills": [
-      "Senior Software Engineer",
-      "C++",
-      "Staff Software Engineer",
       "AI",
-      "Software Engineer"
+      "C++",
+      "backend",
+      "Linux",
+      "Python"
     ],
     "notes": [
-      "Salary band rests on 16 advertised salaries; validate before quoting.",
-      "73 of 88 postings name any skill in their 500-character Adzuna snippet; skill shares are lower bounds."
+      "Salary band rests on 17 advertised salaries; validate before quoting.",
+      "63 of 88 postings name any skill in their 500-character Adzuna snippet; skill shares are lower bounds."
     ]
   },
   "hiring_outlook": {
     "label": "Competitive",
-    "reason": "The market outlook is Competitive (Medium confidence) based on 1084 matched postings across 57 distinct employers with a repost rate 2%.",
+    "reason": "The Competitive outlook is supported by 1077 matched postings across 57 distinct employers with a repost rate 2%, meeting the rule of matched >= 200 and employers >= 15.",
     "confidence": "Medium",
     "signals": {
-      "matched_total": 1084,
+      "matched_total": 1077,
       "distinct_employers": 57,
       "repost_rate": 0.022,
       "seniority": "any"
@@ -244,7 +239,7 @@
     "original_request": "Engineer, Texas",
     "interpreted_request": {
       "role": "Software Engineer",
-      "location": "Austin",
+      "location": "Austin, TX",
       "country_code": "us",
       "seniority": "any",
       "work_mode": "any",
@@ -253,12 +248,12 @@
     "questions_and_answers": [
       {
         "round": 1,
-        "question": "Which specific type of engineer are you looking to hire?",
+        "question": "Which type of engineer are you looking to hire?",
         "answer": "Software engineer"
       },
       {
         "round": 1,
-        "question": "Which city or metro area in Texas are you searching in?",
+        "question": "Do you have a specific metro area in mind within Texas?",
         "answer": "Austin"
       }
     ],
@@ -270,20 +265,20 @@
         "Backend Engineer"
       ],
       "country_code": "us",
-      "location": "Austin",
+      "location": "Austin, TX",
       "max_days_old": 30,
       "target_postings": 100,
-      "rationale": "Common Software Engineer titles are selected for Austin to cover general, full stack, and backend development roles across tech employers.",
+      "rationale": "Targeting core software engineering titles in Austin, TX to capture a wide range of relevant developer postings.",
       "work_mode": "any"
     },
     "plan_feedback": null,
     "queries_run": [
-      "'Software Engineer' in 'Austin' page 1, 30 days",
-      "'Software Engineer' in 'Austin' page 2, 30 days"
+      "'Software Engineer' in 'Austin, TX' page 1, 30 days",
+      "'Software Engineer' in 'Austin, TX' page 2, 30 days"
     ],
-    "live_api_calls": 0,
-    "cached_api_calls": 2,
-    "matched_total": 1084,
+    "live_api_calls": 2,
+    "cached_api_calls": 0,
+    "matched_total": 1077,
     "postings_fetched": 98,
     "postings_off_role": 10,
     "postings_analysed": 88,
@@ -292,9 +287,9 @@
     "insufficient_evidence": false,
     "errors": [],
     "assumptions": [
-      "Defaulted seniority to any",
-      "Defaulted work mode to any",
-      "72 salaries were Adzuna estimates (salary_is_predicted=1) and were excluded.",
+      "Defaulted seniority to 'any' as no level was specified.",
+      "Defaulted work mode to 'any' as no mode was specified.",
+      "71 salaries were Adzuna estimates (salary_is_predicted=1) and were excluded.",
       "1 LLM-extracted skills were dropped because their wording was not in the posting text.",
       "10 of 98 fetched postings were judged a different role and left out (e.g. Leader, Software Engineering; Software Engineer Manager; Software Engineer Analyst; Manager Software Engineering; Software Engineering Manager)."
     ],
@@ -309,11 +304,11 @@
       "fallback_calls": 0,
       "failed_calls": 0,
       "calls_without_token_usage": 0,
-      "input_tokens": 16326,
-      "output_tokens": 18735,
-      "seconds": 93.448
+      "input_tokens": 16267,
+      "output_tokens": 16712,
+      "seconds": 83.568
     },
     "data_source": "The Adzuna API (https://developer.adzuna.com)",
-    "generated_at": "2026-12-14T10:21:05.529882Z"
+    "generated_at": "2026-12-14T13:19:51.273679Z"
   }
 }

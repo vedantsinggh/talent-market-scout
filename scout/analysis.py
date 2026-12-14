@@ -187,6 +187,7 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
     display: dict[str, str] = {}  # case-folded key -> first spelling seen
     ungrounded = 0
     employer_named = 0
+    job_titles = 0
     seen_ids: set[str] = set()
     for extraction in extractions:
         posting = by_id.get(extraction.posting_id)
@@ -197,6 +198,7 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
             verdict, name = check_skill(raw_skill, posting.title, posting.description, posting.company)
             ungrounded += verdict == "ungrounded"
             employer_named += verdict == "employer_name"
+            job_titles += verdict == "job_title"
             if verdict != "kept":
                 continue
             key = name.lower()
@@ -216,7 +218,8 @@ def compute_skills(postings: list[JobPosting], extractions: list[PostingSkills],
            for skill, ids in ranked[:config.TOP_SKILLS]]
     with_skills = len({pid for ids in skill_postings.values() for pid in ids})
     return SkillStats(top=top, postings_with_skills=with_skills, ungrounded_dropped=ungrounded,
-                      employer_name_dropped=employer_named, fallback_batches=fallback_batches)
+                      employer_name_dropped=employer_named, job_title_dropped=job_titles,
+                      fallback_batches=fallback_batches)
 
 
 # --- Work mode ---------------------------------------------------------------

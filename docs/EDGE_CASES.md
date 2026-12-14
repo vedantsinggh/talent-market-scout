@@ -19,6 +19,7 @@ Each row is a situation the agent meets, what it does, and the offline test that
 | LLM invents a number | Retry, then template | `test_invented_number_in_prose_is_replaced_by_template` |
 | LLM invents a skill | Dropped by the grounding check | `test_skills_hallucinated_by_model_are_not_counted` |
 | LLM returns the employer's name as a skill | Dropped and counted | `test_skill_that_is_the_employers_name_is_dropped` |
+| LLM returns a job title as a skill ("Staff Software Engineer") | Dropped and counted, with a run note | `test_job_title_returned_as_skill_is_dropped` |
 | Unicode hyphens in ad text ("Full‑Stack") | Folded before matching | `test_grounding_folds_unicode_hyphens` |
 | Skill named by only one or two employers | Left out of the JD recommendation, with a note | `test_recommendation_leaves_out_skills_from_too_few_employers` |
 | Hourly, monthly or missing pay | Annualised with a logged assumption, or excluded | `tests/test_analysis.py` |
